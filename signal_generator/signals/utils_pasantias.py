@@ -1,0 +1,154 @@
+import json
+def get_part_rule(rule):
+    rule = rule.replace('(', '').replace(')', '')
+    if ">=" in rule:
+        rule_tmp = rule.split('>=')
+        column, value, comparation =  rule_tmp[0], rule_tmp[1], '>='
+    elif "<=" in rule:       
+        rule_tmp = rule.split('<=')
+        column, value, comparation =  rule_tmp[0], rule_tmp[1], '<='
+    elif ">" in rule:
+        rule_tmp = rule.split('>')
+        column, value, comparation =  rule_tmp[0], rule_tmp[1], '>'
+    elif "<" in rule:       
+        rule_tmp = rule.split('<')
+        column, value, comparation =  rule_tmp[0], rule_tmp[1], '<'
+    elif "==" in rule:
+        rule_tmp = rule.split('==')
+        column, value, comparation =  rule_tmp[0], rule_tmp[1], '=='
+    else:
+        raise ValueError(f"Comparation not supported: {rule}")  
+    column = column.strip()
+    value = value.strip()   
+    comparation = comparation.strip()
+    return column, float(value), comparation
+
+
+def get_min_periods(rules_to_test,_metadata):
+    min_periods=[]
+    for i in range(len(rules_to_test)):
+       
+        rules_individuals=rules_to_test[i].split('&')
+        columns_to_test=[]
+        comparation_list=[]
+        value_list=[]
+        
+        for rule in rules_individuals:
+            column, value, comparation = get_part_rule(rule)
+            columns_to_test.append(column)
+            comparation_list.append(comparation)
+            
+            value_list.append(value)
+        
+        for col,comparation,value in zip(columns_to_test,comparation_list,value_list):
+            # print(col,comparation,value)
+
+            if 'expression_polars' in _metadata[col]['receta_generacion']:
+
+                min_periods.append(1)
+            elif 'function' in _metadata[col]['receta_generacion']:
+
+                if 'window' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window']
+                    min_periods.append(period)
+                if 'window1' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window1']
+                    min_periods.append(period)
+                if 'window2' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window2']
+                    min_periods.append(period)
+                if 'period' in _metadata[col]['receta_generacion']['kwargs']:
+                    period=_metadata[col]['receta_generacion']['kwargs']['period']
+                    min_periods.append(period)
+     
+    if len(min_periods)>0:
+        return max(min_periods)
+    else:
+        return 1
+
+def get_setup_code(df,rules_to_test,_metadata):
+    setup_codes=[]
+    df.columns = ['Open', 'High', 'Low', 'Close', 'Volume', 'vol', 'spread']
+    
+    # df = df['Date','Open','High','Low','Close','Volume']
+    df = df[['Open','High','Low','Close','Volume']]
+    for i in range(len(rules_to_test)):
+        # print(rules_to_test[i])
+        
+        rules_individuals=rules_to_test[i].split('&')
+        # rules_individuals=rules_to_test[0].split('&')
+        columns_to_test=[]
+        comparation_list=[]
+        value_list=[]
+        
+        for rule in rules_individuals:
+            column, value, comparation = get_part_rule(rule)
+            columns_to_test.append(column)
+            comparation_list.append(comparation)
+            
+            value_list.append(value)
+        
+        setup_code = []
+        flag_error_setup_code=False
+        for col,comparation,value in zip(columns_to_test,comparation_list,value_list):
+            # print(col,comparation,value)
+
+            if 'expression_polars' in _metadata[col]['receta_generacion']:
+                python_code  = _metadata[col]['receta_generacion']['python_calculation']#.replace('dyn int: ', '').replace('[', '').replace(']', '').replace('col("', 'df["').replace('")', '"]')
+             
+                import_code = ''
+            elif 'function' in _metadata[col]['receta_generacion']:
+                python_code  = _metadata[col]['receta_generacion']['python_calculation']
+                import_code = _metadata[col]['receta_generacion']['import_required']
+            try:
+                exec(import_code)
+                # exec('from ta.volatility import AverageTrueRange')
+                setup_code.append(f'df["{col}"][i] {comparation} {value}')
+                serie_indicator= pl.Series(eval(python_code))
+                df=df.with_columns(
+                    serie_indicator.alias(f'{col}')
+                    )
+            except Exception as e:
+                # st.error(f"Error al importar el código: {e}")
+                print(f"Error al importar el código: {e}")
+                flag_error_setup_code=True
+                # print("")
+            
+        if len(setup_code)>0:
+            setup_code=' and '.join(setup_code)
+        else:
+            setup_code='True'  
+                
+                
+            setup_code_txt = ' and '.join(setup_codes)
+        setup_codes.append(setup_code)
+    # print(min_periods)
+    setup_code_txt = ' or '.join(setup_codes)
+    if not flag_error_setup_code:
+        return df,setup_code_txt
+    else:
+        return df,''
+    
+def load_metadata(output_metadata_path):
+    """
+    Carga un archivo JSON de metadatos.
+    
+    Args:
+        output_metadata_path (str): Ruta al archivo JSON de metadatos
+        
+    Returns:
+        dict: Diccionario con los metadatos cargados
+    """
+    try:
+        with open(output_metadata_path, 'r', encoding='utf-8') as file:
+            metadata = json.load(file)
+        return metadata
+    except json.JSONDecodeError as e:
+        print(f"Error al decodificar el archivo JSON: {e}")
+        return None
+    except FileNotFoundError:
+        print(f"El archivo {output_metadata_path} no existe")
+        return None
+    except Exception as e:
+        print(f"Error inesperado al cargar el archivo: {e}")
+        return None

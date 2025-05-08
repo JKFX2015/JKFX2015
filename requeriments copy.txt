@@ -1,0 +1,7 @@
+python-dotenv ==  1.0.1
+pydantic == 2.7.1
+pandas == 2.2.2
+MetaTrader5 == 5.0.4288 
+# https://www.mql5.com/es/docs/python_metatrader5
+python-telegram-bot == 21.2
+polars

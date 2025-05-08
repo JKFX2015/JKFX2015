@@ -1,0 +1,2286 @@
+{
+    "rsi_7": {
+        "familia": "rsi",
+        "parametros_calculo": {
+            "period": 7
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.momentum.RSIIndicator",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 7
+            },
+            "extra_function": "rsi",
+            "python_calculation": "RSIIndicator(close=df['Close'].to_pandas(), window=7,fillna=True).rsi()",
+            "import_required": "from ta.momentum import RSIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "rsi_22": {
+        "familia": "rsi",
+        "parametros_calculo": {
+            "period": 22
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.momentum.RSIIndicator",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 22
+            },
+            "extra_function": "rsi",
+            "python_calculation": "RSIIndicator(close=df['Close'].to_pandas(), window=22,fillna=True).rsi()",
+            "import_required": "from ta.momentum import RSIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "rsi_51": {
+        "familia": "rsi",
+        "parametros_calculo": {
+            "period": 51
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.momentum.RSIIndicator",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 51
+            },
+            "extra_function": "rsi",
+            "python_calculation": "RSIIndicator(close=df['Close'].to_pandas(), window=51,fillna=True).rsi()",
+            "import_required": "from ta.momentum import RSIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "rsi_64": {
+        "familia": "rsi",
+        "parametros_calculo": {
+            "period": 64
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.momentum.RSIIndicator",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 64
+            },
+            "extra_function": "rsi",
+            "python_calculation": "RSIIndicator(close=df['Close'].to_pandas(), window=64,fillna=True).rsi()",
+            "import_required": "from ta.momentum import RSIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "cci_15": {
+        "familia": "cci",
+        "parametros_calculo": {
+            "period": 15
+        },
+        "parametros_container": {
+            "periods": [
+                10,
+                11,
+                15,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.trend.CCIIndicator",
+            "conversion_required": true,
+            "input_column": [
+                "Close",
+                "High",
+                "Low"
+            ],
+            "kwargs": {
+                "window": 15
+            },
+            "extra_function": "cci",
+            "python_calculation": "CCIIndicator(close=df['Close'].to_pandas(),high=df['High'].to_pandas(),low=df['Low'].to_pandas(),window=15,constant=0.015,fillna=True).cci()",
+            "import_required": "from ta.trend import CCIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "cci_49": {
+        "familia": "cci",
+        "parametros_calculo": {
+            "period": 49
+        },
+        "parametros_container": {
+            "periods": [
+                10,
+                11,
+                15,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.trend.CCIIndicator",
+            "conversion_required": true,
+            "input_column": [
+                "Close",
+                "High",
+                "Low"
+            ],
+            "kwargs": {
+                "window": 49
+            },
+            "extra_function": "cci",
+            "python_calculation": "CCIIndicator(close=df['Close'].to_pandas(),high=df['High'].to_pandas(),low=df['Low'].to_pandas(),window=49,constant=0.015,fillna=True).cci()",
+            "import_required": "from ta.trend import CCIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "cci_68": {
+        "familia": "cci",
+        "parametros_calculo": {
+            "period": 68
+        },
+        "parametros_container": {
+            "periods": [
+                10,
+                11,
+                15,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.trend.CCIIndicator",
+            "conversion_required": true,
+            "input_column": [
+                "Close",
+                "High",
+                "Low"
+            ],
+            "kwargs": {
+                "window": 68
+            },
+            "extra_function": "cci",
+            "python_calculation": "CCIIndicator(close=df['Close'].to_pandas(),high=df['High'].to_pandas(),low=df['Low'].to_pandas(),window=68,constant=0.015,fillna=True).cci()",
+            "import_required": "from ta.trend import CCIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "cci_93": {
+        "familia": "cci",
+        "parametros_calculo": {
+            "period": 93
+        },
+        "parametros_container": {
+            "periods": [
+                10,
+                11,
+                15,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.trend.CCIIndicator",
+            "conversion_required": true,
+            "input_column": [
+                "Close",
+                "High",
+                "Low"
+            ],
+            "kwargs": {
+                "window": 93
+            },
+            "extra_function": "cci",
+            "python_calculation": "CCIIndicator(close=df['Close'].to_pandas(),high=df['High'].to_pandas(),low=df['Low'].to_pandas(),window=93,constant=0.015,fillna=True).cci()",
+            "import_required": "from ta.trend import CCIIndicator"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "atr_2": {
+        "familia": "atr",
+        "parametros_calculo": {
+            "period": 2
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.AverageTrueRange",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 2
+            },
+            "extra_function": "average_true_range",
+            "python_calculation": "AverageTrueRange(high=df['High'].to_pandas(), low=df['Low'].to_pandas(), close=df['Close'].to_pandas(), window=2,fillna=True).average_true_range()",
+            "import_required": "from ta.volatility import AverageTrueRange"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "atr_6": {
+        "familia": "atr",
+        "parametros_calculo": {
+            "period": 6
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.AverageTrueRange",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 6
+            },
+            "extra_function": "average_true_range",
+            "python_calculation": "AverageTrueRange(high=df['High'].to_pandas(), low=df['Low'].to_pandas(), close=df['Close'].to_pandas(), window=6,fillna=True).average_true_range()",
+            "import_required": "from ta.volatility import AverageTrueRange"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "atr_20": {
+        "familia": "atr",
+        "parametros_calculo": {
+            "period": 20
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.AverageTrueRange",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 20
+            },
+            "extra_function": "average_true_range",
+            "python_calculation": "AverageTrueRange(high=df['High'].to_pandas(), low=df['Low'].to_pandas(), close=df['Close'].to_pandas(), window=20,fillna=True).average_true_range()",
+            "import_required": "from ta.volatility import AverageTrueRange"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "atr_50": {
+        "familia": "atr",
+        "parametros_calculo": {
+            "period": 50
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34,
+                35,
+                36,
+                37,
+                38,
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49,
+                50,
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.AverageTrueRange",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 50
+            },
+            "extra_function": "average_true_range",
+            "python_calculation": "AverageTrueRange(high=df['High'].to_pandas(), low=df['Low'].to_pandas(), close=df['Close'].to_pandas(), window=50,fillna=True).average_true_range()",
+            "import_required": "from ta.volatility import AverageTrueRange"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_9_6": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 9,
+            "std_dev": 6
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 9,
+                "window_dev": 6
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=9,window_dev=6,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_21_10": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 21,
+            "std_dev": 10
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 21,
+                "window_dev": 10
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=21,window_dev=10,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_30_10": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 30,
+            "std_dev": 10
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 30,
+                "window_dev": 10
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=30,window_dev=10,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_70_10": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 70,
+            "std_dev": 10
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 70,
+                "window_dev": 10
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=70,window_dev=10,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_100_4": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 4
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 4
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=4,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_hband_100_10": {
+        "familia": "bb_hband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 10
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 10
+            },
+            "extra_function": "bollinger_hband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=10,fillna=True).bollinger_hband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_14_1": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 14,
+            "std_dev": 1
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 14,
+                "window_dev": 1
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=14,window_dev=1,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_14_4": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 14,
+            "std_dev": 4
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 14,
+                "window_dev": 4
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=14,window_dev=4,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_30_5": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 30,
+            "std_dev": 5
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 30,
+                "window_dev": 5
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=30,window_dev=5,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_50_5": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 50,
+            "std_dev": 5
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 50,
+                "window_dev": 5
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=50,window_dev=5,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_70_8": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 70,
+            "std_dev": 8
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 70,
+                "window_dev": 8
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=70,window_dev=8,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_100_1": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 1
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 1
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=1,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_100_4": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 4
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 4
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=4,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_lband_100_6": {
+        "familia": "bb_lband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 6
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 6
+            },
+            "extra_function": "bollinger_lband",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=6,fillna=True).bollinger_lband()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_mband_9_10": {
+        "familia": "bb_mband",
+        "parametros_calculo": {
+            "period": 9,
+            "std_dev": 10
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 9,
+                "window_dev": 10
+            },
+            "extra_function": "bollinger_mavg",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=9,window_dev=10,fillna=True).bollinger_mavg()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_mband_30_1": {
+        "familia": "bb_mband",
+        "parametros_calculo": {
+            "period": 30,
+            "std_dev": 1
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 30,
+                "window_dev": 1
+            },
+            "extra_function": "bollinger_mavg",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=30,window_dev=1,fillna=True).bollinger_mavg()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_mband_70_5": {
+        "familia": "bb_mband",
+        "parametros_calculo": {
+            "period": 70,
+            "std_dev": 5
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 70,
+                "window_dev": 5
+            },
+            "extra_function": "bollinger_mavg",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=70,window_dev=5,fillna=True).bollinger_mavg()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "bb_mband_100_2": {
+        "familia": "bb_mband",
+        "parametros_calculo": {
+            "period": 100,
+            "std_dev": 2
+        },
+        "parametros_container": {
+            "periods": [
+                2,
+                5,
+                9,
+                14,
+                21,
+                30,
+                50,
+                70,
+                100
+            ],
+            "std_dev": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+            ]
+        },
+        "receta_generacion": {
+            "function": "ta.volatility.BollingerBands",
+            "conversion_required": true,
+            "input_column": "Close",
+            "kwargs": {
+                "window": 100,
+                "window_dev": 2
+            },
+            "extra_function": "bollinger_mavg",
+            "python_calculation": "BollingerBands(close=df['Close'].to_pandas(), window=100,window_dev=2,fillna=True).bollinger_mavg()",
+            "import_required": "from ta.volatility import BollingerBands"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "ratio_HC": {
+        "familia": "priceratio",
+        "parametros_calculo": {
+            "numerator": "High",
+            "denominator": "Close"
+        },
+        "parametros_container": {},
+        "receta_generacion": {
+            "expression_polars": "[(col(\"High\")) / (col(\"Close\"))]",
+            "conversion_required": false,
+            "python_calculation": "(df[\"High\"]) / (df[\"Close\"])"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "ratio_CL": {
+        "familia": "priceratio",
+        "parametros_calculo": {
+            "numerator": "Close",
+            "denominator": "Low"
+        },
+        "parametros_container": {},
+        "receta_generacion": {
+            "expression_polars": "[(col(\"Close\")) / (col(\"Low\"))]",
+            "conversion_required": false,
+            "python_calculation": "(df[\"Close\"]) / (df[\"Low\"])"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "ratio_HO": {
+        "familia": "priceratio",
+        "parametros_calculo": {
+            "numerator": "High",
+            "denominator": "Open"
+        },
+        "parametros_container": {},
+        "receta_generacion": {
+            "expression_polars": "[(col(\"High\")) / (col(\"Open\"))]",
+            "conversion_required": false,
+            "python_calculation": "(df[\"High\"]) / (df[\"Open\"])"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    },
+    "ratio_HL": {
+        "familia": "priceratio",
+        "parametros_calculo": {
+            "numerator": "High",
+            "denominator": "Low"
+        },
+        "parametros_container": {},
+        "receta_generacion": {
+            "expression_polars": "[(col(\"High\")) / (col(\"Low\"))]",
+            "conversion_required": false,
+            "python_calculation": "(df[\"High\"]) / (df[\"Low\"])"
+        },
+        "estado_seleccion": {
+            "paso_seleccion_mc_local": null,
+            "paso_seleccion_estabilidad": null
+        }
+    }
+}
