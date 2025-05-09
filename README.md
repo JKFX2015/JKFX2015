@@ -28,168 +28,98 @@ Actualmente, el framework está optimizado para trabajar con MetaTrader 5, pero 
 # Clonar el repositorio
 git clone https://github.com/tuusuario/tradingalgo.git
 cd tradingalgo
+```
+## Instalación **Python**
 
-# Crear entorno virtual (recomendado)
-python -m venv venv
-source venv/bin/activate  # En Windows: venv\Scripts\activate
+### Descargamos python
 
-# Instalar dependencias
+- **Descargar la version 3.12.10 de python**  :
+		* Download de : [python 3.12.10](https://www.python.org/downloads/release/python-31210/)
+
+- ** Instalarla en el directorio** :
+		* C:\Python312_10
+
+
+## Crear entorno virtual (recomendado)
+	Una vez realizados los pasos anteriores procedemos con la instalacion.
+	* Abre una ventana de comandos (cmd) o anaconda powershell.
+	* Navegar hasta la carpeta donde esta el extractor.
+	* Pega uno a uno los siguientes comandos.
+```bash
+C:\Python312_10\python.exe -m venv venv
+```
+```bash
+venv\Scripts\activate
+```
+## Instalar dependencias
+```bash
 pip install -r requirements.txt
 ```
 
 ## 📋 Requisitos previos
 
-- Python 3.7 o superior
 - MetaTrader 5 instalado (para operaciones en vivo)
 - Cuenta de trading (demo o real) en un broker compatible con MT5
 
 ## 🛠️ Configuración
 
-1. Copia el archivo `config_example.py` a `config.py`
-2. Edita `config.py` con tu información de cuenta y parámetros de trading:
+1. Copia el archivo `_metadata.json` al folder `DMRI_files` que fue obtenido al final de todo el proceso de **DMRI**
+
+2. Edita `trading_app.py` agregando la información de la estrategia:
 
 ```python
-# Ejemplo de configuración
-MT5_CONFIG = {
-    "path": "C:/Program Files/MetaTrader 5/terminal64.exe",
-    "login": 12345678,
-    "password": "tu_contraseña", 
-    "server": "NombreDeTuBroker-Live",  # o "-Demo" para cuentas demo
-    "timeout": 60000
-}
-
-RISK_SETTINGS = {
-    "max_risk_per_trade": 0.02,  # 2% del capital
-    "max_open_positions": 5,
-    "stop_loss_pips": 50,
-    "take_profit_ratio": 2.0  # Ratio riesgo:beneficio
-}
+pasantias_props = PasantiasProps(timeframe=timeframe,
+            rule=[
+                #   "(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)",
+                "(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)"],
+            output_metadata_path="DMRI_files/_metadata.json",
+            direction="down",  #up or down
+            period_ahead=2,  #3 
+            sl_points=200,
+            tp_points=400)
+    
 ```
+3. Ejecuta el script `trading_app.py`
 
-## 🔄 Uso básico
-
-### Importando reglas desde un archivo
-
-```python
-from tradingalgo import RuleEngine, MT5Connector
-from tradingalgo.utils import load_rules_from_csv
-
-# Cargar reglas desde archivo CSV exportado por tu herramienta de rule induction
-rules = load_rules_from_csv("path/to/generated_rules.csv")
-
-# Inicializar el motor de reglas y la conexión con MT5
-engine = RuleEngine(rules)
-connector = MT5Connector(config_file="config.py")
-
-# Iniciar el sistema de trading
-trading_system = TradingSystem(rule_engine=engine, connector=connector)
-trading_system.start()
-```
-
-### Definiendo reglas manualmente
-
-```python
-from tradingalgo import Rule, Condition, Action, RuleEngine, MT5Connector
-
-# Definir condiciones
-condition1 = Condition("SMA20 > SMA50", lambda data: data["SMA20"][-1] > data["SMA50"][-1])
-condition2 = Condition("RSI < 30", lambda data: data["RSI"][-1] < 30)
-
-# Definir acciones
-buy_action = Action("BUY", lambda ctx: ctx.open_position("BUY"))
-
-# Crear regla
-buy_rule = Rule(
-    name="Simple SMA Crossover with RSI",
-    conditions=[condition1, condition2],
-    actions=[buy_action],
-    timeframe="H1",
-    symbols=["EURUSD", "GBPUSD"]
-)
-
-# Inicializar motor de reglas con una lista de reglas
-engine = RuleEngine([buy_rule])
+```bash
+python trading_app.py
 ```
 
 ## 📁 Estructura del proyecto
 
 ```
-tradingalgo/
-├── tradingalgo/
-│   ├── __init__.py
-│   ├── connectors/
-│   │   ├── __init__.py
-│   │   ├── base.py
-│   │   ├── mt5_connector.py
-│   │   └── ...
-│   ├── rules/
-│   │   ├── __init__.py
-│   │   ├── engine.py
-│   │   ├── condition.py
-│   │   └── action.py
-│   ├── indicators/
-│   │   ├── __init__.py
-│   │   ├── trend.py
-│   │   ├── momentum.py
-│   │   └── volatility.py
-│   ├── utils/
-│   │   ├── __init__.py
-│   │   ├── data_loader.py
-│   │   └── reporting.py
-│   └── risk/
-│       ├── __init__.py
-│       └── manager.py
-├── examples/
-│   ├── simple_ma_crossover.py
-│   └── rsi_strategy.py
-├── tests/
-│   ├── __init__.py
-│   ├── test_rules.py
-│   └── test_mt5_connector.py
-├── config_example.py
-├── requirements.txt
-├── setup.py
-└── README.md
+013_trading_engine/
+├── data_provider/
+├── DMRI_files/
+├── events/
+├── notifications/
+│   ├── channels/
+│   ├── interfaces/
+│   └── properties/
+├── order_executor/
+├── platform_connector/
+├── portfolio/
+├── position_sizer/
+│   ├── interfaces/
+│   ├── position_sizers/
+│   └── properties/
+├── risk_manager/
+│   ├── interfaces/
+│   ├── properties/
+│   └── risk_managers/
+├── signal_generator/
+│   ├── interfaces/
+│   ├── properties/
+│   └── signals/
+├── trading_director/
+├── utils/
 ```
 
-## 📊 Ejemplos incluidos
-
-El directorio `examples/` contiene varios ejemplos de estrategias implementadas:
-
-- `simple_ma_crossover.py`: Estrategia básica de cruce de medias móviles
-- `rsi_strategy.py`: Estrategia basada en el índice de fuerza relativa (RSI)
-
-## 📈 Backtesting
-
-Para realizar backtesting de una estrategia:
-
-```python
-from tradingalgo import Backtester
-from tradingalgo.utils import load_historical_data
-
-# Cargar datos históricos
-historical_data = load_historical_data("EURUSD", "H1", "2023-01-01", "2023-06-30")
-
-# Configurar backtester con tu motor de reglas
-backtester = Backtester(rule_engine=engine, historical_data=historical_data)
-
-# Ejecutar backtesting
-results = backtester.run()
-
-# Generar informe
-backtester.generate_report("backtest_results.html")
-```
 
 ## 🔍 Logging y monitoreo
 
 El framework incluye un sistema de logging para monitorear la ejecución de las operaciones:
 
-```python
-from tradingalgo import setup_logging
-
-# Configurar logging
-setup_logging(level="DEBUG", log_file="trading.log")
-```
 
 ## 🛠️ Próximas funcionalidades
 
@@ -214,6 +144,6 @@ Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](L
 
 ## 📧 Contacto
 
-Nombre - [tu-email@ejemplo.com](mailto:tu-email@ejemplo.com)
+Nombre - [flodev.tech](mailto:flodev.tech@gmail.com)
 
 Link del proyecto: [https://github.com/tuusuario/tradingalgo](https://github.com/tuusuario/tradingalgo)
