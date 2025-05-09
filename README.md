@@ -146,4 +146,4 @@ Este proyecto está licenciado bajo la Licencia MIT - ver el archivo [LICENSE](L
 
 Nombre - [flodev.tech](mailto:flodev.tech@gmail.com)
 
-Link del proyecto: [https://github.com/tuusuario/tradingalgo](https://github.com/tuusuario/tradingalgo)
+Link del proyecto: [https://github.com/FloDevTech//DMRI_Trading_engine](https://github.com/FloDevTech/DMRI_Trading_engine)
