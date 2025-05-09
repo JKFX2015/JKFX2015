@@ -1,4 +1,8 @@
 import json
+import polars as pl
+import pandas as pd
+
+
 def get_part_rule(rule):
     rule = rule.replace('(', '').replace(')', '')
     if ">=" in rule:
@@ -68,6 +72,7 @@ def get_min_periods(rules_to_test,_metadata):
 
 def get_setup_code(df,rules_to_test,_metadata):
     setup_codes=[]
+    df = pl.from_pandas(df)
     df.columns = ['Open', 'High', 'Low', 'Close', 'Volume', 'vol', 'spread']
     
     # df = df['Date','Open','High','Low','Close','Volume']

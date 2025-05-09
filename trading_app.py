@@ -18,6 +18,7 @@ if __name__=="__main__":
     #Definición de variales necesarias para la estrategia
     symbols=[
         ".USTECHCash",
+        # "AUDUSD",
         # "USDJPY",
         # "USDKKK"
     ]
@@ -37,12 +38,13 @@ if __name__=="__main__":
                           tp_points=400)
     
     pasantias_props = PasantiasProps(timeframe=timeframe,
-                                     rule=["(ratio_HL >= 1.005158) & (rsi_64 <= 53.295865) & (rsi_64 >= 50.210827) & (ratio_HO >= 1.001031)"],
+                                    #  rule=["(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)"],
+                                     rule=["(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)"],
                                      output_metadata_path="DMRI_files/_metadata.json",
-                                     direction="up",
-                                     period_ahead=1,
-                                     sl_points=0,
-                                    tp_points=0)
+                                     direction="down",  #up or down
+                                     period_ahead=2,  #3 
+                                     sl_points=200,
+                                    tp_points=400)
     
     #Main modules frameworks
     

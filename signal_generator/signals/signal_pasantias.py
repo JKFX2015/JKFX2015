@@ -49,6 +49,7 @@ class SignalPasantias(ISignalGenerator):
         df,self.setup_code = get_setup_code(df_data , self.rule,self._metadata)
         
         # print(self.setup_code)
+        i=-1
         if eval(self.setup_code):
             
             return True
@@ -77,6 +78,7 @@ class SignalPasantias(ISignalGenerator):
                 
         #we'll detect a buy signal
         points = data_provider.get_symbol_info(symbol=symbol)['point']
+        signal  =""
         if open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
             if open_positions['SHORT'] >0:
                 #signal buy emited but we have a sell order.
@@ -84,11 +86,11 @@ class SignalPasantias(ISignalGenerator):
 
             signal = SignalType.BUY
             price  = data_provider.get_latest_tick(symbol=symbol)['ask']
-            
+            self.on_position = 1
             sl_price = price - points*self.sl_points if self.sl_points>0 else 0
             tp_price = price + points*self.tp_points if self.tp_points>0 else 0
             
-            self.period_from_shutter = 0
+            self.period_from_shutter = 1
                         
         elif open_positions['SHORT'] == 0  and self._compute_rule(bars) and self.direction=='down' and self.period_from_shutter ==0:
             if open_positions['LONG'] >0:
@@ -97,11 +99,12 @@ class SignalPasantias(ISignalGenerator):
             
             signal = SignalType.SELL
             price  = data_provider.get_latest_tick(symbol=symbol)['bid']
+            self.on_position = 1
             sl_price = price + points*self.sl_points if self.sl_points>0 else 0
             tp_price = price - points*self.tp_points if self.tp_points>0 else 0
-            self.period_from_shutter = 0
+            self.period_from_shutter = 1
             
-        elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.period_from_shutter >self.period_ahead:
+        elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.period_ahead-1< self.period_from_shutter :
             self.period_from_shutter = 0
             self.on_position = 0
             # Close positions
@@ -112,12 +115,13 @@ class SignalPasantias(ISignalGenerator):
             # Reset the period from shutter
             self.period_from_shutter = 0
             self.on_position = 0
-            signal = ""
             price = 0
             sl_price = 0
             tp_price = 0
-        else: 
-            signal  =""
+        elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.on_position!=0:
+            self.period_from_shutter +=1
+        # else: 
+            # signal  =""
 
         if signal != "" :
             
