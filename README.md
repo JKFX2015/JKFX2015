@@ -79,7 +79,20 @@ pasantias_props = PasantiasProps(timeframe=timeframe,
             tp_points=400)
     
 ```
-3. Ejecuta el script `trading_app.py`
+4. Crea un archivo .env y agrega la siguiente configuracion 
+```
+MT5_TIMEOUT = 60000
+MT5_PORTABLE = False
+CHAT_ID = CHAT_ID
+TELEGRAM_TOKEN = TELEGRAM_TOKEN
+
+MT5_LOGIN = MT5_LOGIN
+MT5_PASSWORD = MT5_PASSWORD
+MT5_SERVER = MT5_SERVER
+MT5_PATH  = C:\Program Files\MetaTrader 5\terminal64.exe
+
+```
+4. Ejecuta el script `trading_app.py`
 
 ```bash
 python trading_app.py

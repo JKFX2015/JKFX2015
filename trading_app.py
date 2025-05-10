@@ -21,6 +21,8 @@ if __name__=="__main__":
         # "AUDUSD",
         # "USDJPY",
         # "USDKKK"
+        # "BTCUSD",
+        # "ETHUSD",
     ]
     timeframe = "1min"
     
@@ -39,12 +41,13 @@ if __name__=="__main__":
     
     pasantias_props = PasantiasProps(timeframe=timeframe,
                                     #  rule=["(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)"],
-                                     rule=["(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)"],
+                                     rule=["(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)",
+                                           "(ratio_HL >= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"],
                                      output_metadata_path="DMRI_files/_metadata.json",
-                                     direction="down",  #up or down
+                                     direction="up",  #up or down
                                      period_ahead=2,  #3 
-                                     sl_points=200,
-                                    tp_points=400)
+                                     sl_points=0,
+                                    tp_points=0)
     
     #Main modules frameworks
     

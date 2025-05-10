@@ -58,7 +58,8 @@ class OrderExecutor():
             "magic": self.PORTFOLIO.magic,
             "comment": "FWK Market Order",
             "type_time": mt5.ORDER_TIME_GTC,
-            "type_filling": mt5.ORDER_FILLING_FOK,
+            # "type_filling": mt5.ORDER_FILLING_FOK,
+            "type_filling": mt5.ORDER_FILLING_IOC,
         }
         
         #send trade request to be executed
@@ -98,7 +99,8 @@ class OrderExecutor():
             "magic": self.PORTFOLIO.magic,
             "comment": "FWK Market Order",
             "type_time": mt5.ORDER_TIME_GTC,
-            "type_filling": mt5.ORDER_FILLING_FOK,
+            # "type_filling": mt5.ORDER_FILLING_FOK,
+            "type_filling": mt5.ORDER_FILLING_IOC,    
         }
         
         # "put order pending"
@@ -153,7 +155,8 @@ class OrderExecutor():
                 'volume':position.volume,
                 'price': mt5.symbol_info(position.symbol).ask if position.type == mt5.ORDER_TYPE_SELL else mt5.symbol_info(position.symbol).bid,
                 'type' : mt5.ORDER_TYPE_BUY if position.type == mt5.ORDER_TYPE_SELL else mt5.ORDER_TYPE_SELL,
-                'type_filling' : mt5.ORDER_FILLING_FOK
+                # 'type_filling' : mt5.ORDER_FILLING_FOK,
+                'type_filling' : mt5.ORDER_FILLING_IOC,
             }
         result = mt5.order_send(close_request)
             
