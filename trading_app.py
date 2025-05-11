@@ -74,14 +74,7 @@ if __name__=="__main__":
     #                       sl_points=200,
     #                       tp_points=400)
     
-    pasantias_props = PasantiasProps(timeframe=timeframe,
-                                    #  rule=["(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)"],
-                                     rule=rules,
-                                     output_metadata_path=output_metadata_path,
-                                     direction=direction,  #up or down
-                                     period_ahead=period_ahead,  #3 
-                                     sl_points=0,
-                                    tp_points=0)
+
     
     # #Main modules frameworks
     
@@ -99,14 +92,13 @@ if __name__=="__main__":
     
     PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,platform_props=platform_props,event_queue=events_queue)
     PLATFORM.connect()
-    
+
+        
     portfolio_props = MT5PortfolioProps(
                 magic_number=magic_number)
+
     PORTFOLIO = Portfolio(props=portfolio_props)
-    print(PORTFOLIO.get_open_positions())
-    print(PORTFOLIO.get_number_of_strategy_open_positions_by_symbol("EURUSD"))
-    print(PORTFOLIO.get_number_of_open_positions_by_symbol("EURUSD" ))
-    print(PORTFOLIO.get_strategy_open_positions())
+
     # platform_props = MockPlatformProps(
     #             path="",
     #             login=0,
@@ -117,56 +109,64 @@ if __name__=="__main__":
     #             symbol_list=symbols)
     # PORTFOLIO  = Portfolio(magic_number=magic_number)
     
-    # ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
-    #                                portfolio=PORTFOLIO)
+    ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
+                                   portfolio=PORTFOLIO)
     
-    # # SIGNAL_GENERATOR = SignalMACrossover(events_queue=events_queue, 
-    # #                                         data_provider=DATAPROVIDER,
-    # #                                         portfolio=PORTFOLIO,
-    # #                                         timeframe=timeframe,
-    # #                                         fast_period=25,
-    # #                                         slow_period=50,
-    # #                                         order_executor=ORDER_EXECUTOR,)
-    
-    # # SIGNAL_GENERATOR = SignalGenerator(
-    # #     events_queue=events_queue,
-    # #     data_provider=DATAPROVIDER,
-    # #     portfolio=PORTFOLIO,
-    # #     order_executor=ORDER_EXECUTOR,
-    # #     signal_properties=mac_props)
+    # SIGNAL_GENERATOR = SignalMACrossover(events_queue=events_queue, 
+    #                                         data_provider=DATAPROVIDER,
+    #                                         portfolio=PORTFOLIO,
+    #                                         timeframe=timeframe,
+    #                                         fast_period=25,
+    #                                         slow_period=50,
+    #                                         order_executor=ORDER_EXECUTOR,)
     
     # SIGNAL_GENERATOR = SignalGenerator(
     #     events_queue=events_queue,
     #     data_provider=DATAPROVIDER,
     #     portfolio=PORTFOLIO,
     #     order_executor=ORDER_EXECUTOR,
-    #     signal_properties=pasantias_props)
+    #     signal_properties=mac_props)
+    pasantias_props = PasantiasProps(timeframe=timeframe,
+                                #  rule=["(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)"],
+                                    rule=rules,
+                                    output_metadata_path=output_metadata_path,
+                                    direction=direction,  #up or down
+                                    period_ahead=period_ahead,  #3 
+                                    sl_points=0,
+                                tp_points=0)
+    SIGNAL_GENERATOR = SignalGenerator(
+        events_queue=events_queue,
+        data_provider=DATAPROVIDER,
+        portfolio=PORTFOLIO,
+        order_executor=ORDER_EXECUTOR,
+        signal_properties=pasantias_props)
     
     
     
-    # POSITION_SIZER = PositionSizer(event_queue=events_queue,
-    #                             #    sizing_properties=MinSizingProps(),
-    #                                sizing_properties=FixedSizingProps(volume=0.05),  #(volume=0.09),         #9% de riesgo
-    #                             #    sizing_properties=RiskPctSizingProps(risk_pct=0.01),
-    #                                data_provider=DATAPROVIDER)
+    POSITION_SIZER = PositionSizer(event_queue=events_queue,
+                                #    sizing_properties=MinSizingProps(),
+                                   sizing_properties=FixedSizingProps(volume=0.05),  #(volume=0.09),         #9% de riesgo
+                                #    sizing_properties=RiskPctSizingProps(risk_pct=0.01),
+                                   data_provider=DATAPROVIDER,
+                                   trading_platform=PLATFORM)
 
-    # RISK_MANAGER = RiskManager(event_queue=events_queue,
-    #                            data_provider=DATAPROVIDER,
-    #                            portfolio=PORTFOLIO,
-    #                            risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5))
+    RISK_MANAGER = RiskManager(event_queue=events_queue,
+                               data_provider=DATAPROVIDER,
+                               portfolio=PORTFOLIO,
+                               risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5))
     
-    # NOTIFICATIONS  = NotificationService(
-    #    TelegramNotificationProperties(
-    #        token="7119168722:AAGKcv8lUNh_AYbMxEU2fD2t9QyzTdy0hH8",
-    #        chat_id="-1002250846065")
-    #    )
+    NOTIFICATIONS  = NotificationService(
+       TelegramNotificationProperties(
+           token="7119168722:AAGKcv8lUNh_AYbMxEU2fD2t9QyzTdy0hH8",
+           chat_id="-1002250846065")
+       )
     
-    # TRADING_DIRECTOR = TradingDirector(events_queue=events_queue,
-    #                                    data_provider=DATAPROVIDER,
-    #                                    signal_generator=SIGNAL_GENERATOR,
-    #                                    position_sizer=POSITION_SIZER,
-    #                                    risk_manager=RISK_MANAGER,
-    #                                    order_executer=ORDER_EXECUTOR,
-    #                                    notification_service=NOTIFICATIONS)
+    TRADING_DIRECTOR = TradingDirector(events_queue=events_queue,
+                                       data_provider=DATAPROVIDER,
+                                       signal_generator=SIGNAL_GENERATOR,
+                                       position_sizer=POSITION_SIZER,
+                                       risk_manager=RISK_MANAGER,
+                                       order_executer=ORDER_EXECUTOR,
+                                       notification_service=NOTIFICATIONS)
     
-    # TRADING_DIRECTOR.execute()
+    TRADING_DIRECTOR.execute()

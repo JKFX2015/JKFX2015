@@ -1,6 +1,7 @@
 from queue import Queue
 
 from data_provider.data_provider import DataProvider
+from trading_platform.ports.account_info import AccountInfo
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps
 
@@ -30,7 +31,7 @@ class TradingPlatformMock(ITradingPlatform):
     def disconnect(self)->bool:
         ...
     
-    def get_account_info(self)->dict:
+    def get_account_info(self)->AccountInfo:
         """
         AccountInfo(login=5030689554, trade_mode=0, leverage=33, limit_orders=200, margin_so_mode=0,
         trade_allowed=True, trade_expert=True, margin_mode=2, currency_digits=2, fifo_close=False,
@@ -90,6 +91,12 @@ class TradingPlatformMock(ITradingPlatform):
     def get_latest_tick(self,symbol:str)->dict:
         return self.DATA_PROVIDER.get_latest_tick(symbol)
     
-  
+    # def get_min_volume(self,symbol:str)->float:
+    #     return 0.01
+    
+    # def get_max_volume(self,symbol:str)->float:
+    #     return 500.0
+    
+
     
     

@@ -11,7 +11,7 @@ class Portfolio(IPortfolio):
 
         self.props:BasePortfolioProps = props
         self.PORTFOLIO = self._get_portfolio_type(props)
-        
+        self.magic:int = props.magic_number
     
     def _get_portfolio_type(self,props:BasePortfolioProps)->IPortfolio:
         if isinstance(props,CSVPortfolioProps):

@@ -3,7 +3,7 @@ import MetaTrader5 as mt5
 
 from data_provider.data_provider import DataProvider
 from events.events import SizingEvent, OrderEvent
-from portfolio.portfolio_back import Portfolio
+from portfolio.portfolio import Portfolio
 from risk_manager.properties.risk_manager_properties import BaseRiskProps, MaxLeverageFactorRiskProps
 from risk_manager.risk_managers.max_leverage_factor_risk_manager import MaxLeverageFactorRiskManager
 from .interfaces.risk_manager_interface import IRiskManager

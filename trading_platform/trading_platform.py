@@ -2,6 +2,8 @@
 
 from queue import Queue
 from data_provider.data_provider import DataProvider
+from trading_platform.ports.account_info import AccountInfo
+from trading_platform.ports.symbol_info import SymbolInfo
 from trading_platform.trading_platforms.platform_mock import TradingPlatformMock
 from trading_platform.trading_platforms.platform_mt5 import TradingPlatformMt5
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
@@ -37,11 +39,11 @@ class TradingPlatform(ITradingPlatform):
     def disconnect(self)->bool:
         self.platform_type.disconnect()
     
-    def get_account_info(self)->dict:
+    def get_account_info(self)->AccountInfo:
         return self.platform_type.get_account_info()
     
 
-    def get_symbol_info(self,symbol:str)->dict:
+    def get_symbol_info(self,symbol:str)->SymbolInfo:
         return self.platform_type.get_symbol_info(symbol)
     
     def get_orders(self,symbol:str="",strategy_code:str="")->list[dict]:
@@ -49,5 +51,11 @@ class TradingPlatform(ITradingPlatform):
 
     def get_latest_tick(self,symbol:str)->dict:
         return self.platform_type.get_latest_tick(symbol)
+    
+    # def get_min_volume(self,symbol:str)->float:
+    #     return self.platform_type.get_min_volume(symbol)
+    
+    # def get_max_volume(self,symbol:str)->float:
+    #     return self.platform_type.get_max_volume(symbol)
 
 

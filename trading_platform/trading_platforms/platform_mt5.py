@@ -4,6 +4,8 @@ import os
 from dotenv import load_dotenv,find_dotenv
 
 from data_provider.data_provider import DataProvider
+from trading_platform.ports.account_info import AccountInfo
+from trading_platform.ports.symbol_info import SymbolInfo
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps
 
@@ -131,17 +133,28 @@ class TradingPlatformMt5(ITradingPlatform):
     def disconnect(self)->bool:
         ...
     
-    def get_account_info(self)->dict:
-        account_info=mt5.account_info()._asdict()
+    def get_account_info(self)->AccountInfo:
+        account_info_dict = mt5.account_info()._asdict()
+        account_info = AccountInfo()
+        account_info.set_values(account_info_dict)
+        
         return account_info
 
-    def get_symbol_info(self,symbol:str)->dict:
-        symbol_info=mt5.symbol_info(symbol)
-        return symbol_info._asdict()
+    def get_symbol_info(self,symbol:str)->SymbolInfo:
+        symbol_info=SymbolInfo()
+        symbol_info_dict = mt5.symbol_info(symbol)._asdict()
+        symbol_info.set_values(symbol_info_dict)
+        
+        
+        return symbol_info
     
     def get_orders(self,symbol:str="",strategy_code:str="")->list[dict]:
         ...     
         
     def get_latest_tick(self,symbol:str)->dict:
-        ...
+        return self.DATA_PROVIDER.get_latest_tick(symbol)
+    # def get_min_volume(self,symbol:str)->float:
+    #     return self.get_symbol_info(symbol)['volume_min']
     
+    # def get_max_volume(self,symbol:str)->float:
+    #     return self.get_symbol_info(symbol)['volume_max']

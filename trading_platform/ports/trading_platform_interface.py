@@ -19,4 +19,9 @@ class ITradingPlatform(Protocol):
     
     def get_latest_tick(self,symbol:str)->dict:
         ...
+    # def get_min_volume(self,symbol:str)->float:
+    #     ...
     
+    # def get_max_volume(self,symbol:str)->float:
+    #     ...
+

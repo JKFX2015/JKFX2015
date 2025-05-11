@@ -7,7 +7,7 @@ from events.events import DataEvent,SignalEvent,SignalType, OrderType
 from order_executor.order_executor import OrderExecutor
 from signal_generator.properties.signal_generator_properties import RSIMRProps
 from ..interfaces.signal_generator_interface import ISignalGenerator
-from portfolio.portfolio_back import Portfolio
+from portfolio.portfolio import Portfolio
 
 
 class SignalRSI(ISignalGenerator):
