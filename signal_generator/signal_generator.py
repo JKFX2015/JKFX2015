@@ -3,7 +3,7 @@ from queue import Queue
 from data_provider.data_provider import DataProvider
 from events.events import DataEvent, SignalEvent
 from order_executor.order_executor import OrderExecutor
-from portfolio.portfolio import Portfolio
+from portfolio.portfolio_back import Portfolio
 from signal_generator.interfaces.signal_generator_interface import ISignalGenerator
 from signal_generator.properties.signal_generator_properties import BaseSignalProps, MACrossoverProps, PasantiasProps,RSIMRProps
 

@@ -3,7 +3,7 @@ import pandas as pd
 from asyncio import Queue
 
 from events.events import ExecutionEvent, PlacedPendingOrderEvent,OrderEvent, SignalType
-from portfolio.portfolio import Portfolio
+from portfolio.portfolio_back import Portfolio
 import MetaTrader5 as mt5
 
 from utils.utils import Utils
