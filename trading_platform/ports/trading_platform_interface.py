@@ -1,5 +1,7 @@
 from typing import Protocol
 
+from events.events import DataEvent, OrderEvent
+
 
 class ITradingPlatform(Protocol):
     def connect(self)->bool:
@@ -19,9 +21,21 @@ class ITradingPlatform(Protocol):
     
     def get_latest_tick(self,symbol:str)->dict:
         ...
-    # def get_min_volume(self,symbol:str)->float:
-    #     ...
-    
-    # def get_max_volume(self,symbol:str)->float:
-    #     ...
+    def execute_market_order(self
+                              ,order_event : OrderEvent)->None :
+        ...
+    def send_pending_order(self,order_event : OrderEvent)->None:
+        ...
+    def cancel_pending_order_by_ticket(self,ticket:int) ->None:
+        ...
+    def close_position_by_ticket(self, ticket:int,data_event: DataEvent=None)->None:
+        ...
+    def close_strategy_long_position_by_symbol(self,symbol: str,data_event: DataEvent=None)->None:
+        ...
+    def close_strategy_short_position_by_symbol(self,symbol: str,data_event: DataEvent=None)->None:
+        ...
+    def create_and_put_place_peding_order_event(self,
+                                                    order_event:OrderEvent)->None:
+        ...
+        
 

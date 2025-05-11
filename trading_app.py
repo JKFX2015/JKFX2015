@@ -90,14 +90,19 @@ if __name__=="__main__":
                                      portable=config["platform"]["portable"],
                                      symbol_list=symbols)
     
-    PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,platform_props=platform_props,event_queue=events_queue)
-    PLATFORM.connect()
-
-        
     portfolio_props = MT5PortfolioProps(
                 magic_number=magic_number)
 
     PORTFOLIO = Portfolio(props=portfolio_props)
+    
+    PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,
+                               platform_props=platform_props,
+                               portfolio=PORTFOLIO,
+                               event_queue=events_queue
+                               )
+    PLATFORM.connect()
+
+        
 
     # platform_props = MockPlatformProps(
     #             path="",
@@ -110,7 +115,8 @@ if __name__=="__main__":
     # PORTFOLIO  = Portfolio(magic_number=magic_number)
     
     ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
-                                   portfolio=PORTFOLIO)
+                                   portfolio=PORTFOLIO,
+                                   trading_platform=PLATFORM)
     
     # SIGNAL_GENERATOR = SignalMACrossover(events_queue=events_queue, 
     #                                         data_provider=DATAPROVIDER,
