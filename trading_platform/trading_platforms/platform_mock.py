@@ -1,6 +1,5 @@
 from queue import Queue
 
-from data_provider.data_provider import DataProvider
 from trading_platform.ports.account_info import AccountInfo
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps
@@ -18,12 +17,10 @@ class TradingPlatformMock(ITradingPlatform):
     ORDER_TYPE_CLOSE_BY                 = 8      # Order to close a position by an opposite one
     
     def __init__(self,
-                 data_provider:DataProvider,
                  platform_props:BaseTradingPlatformProps):
         
         # self.event_queue = event_queue
         self.platform_props = platform_props
-        self.DATA_PROVIDER = data_provider
         
     def connect(self)->bool:
         ... 
@@ -89,7 +86,7 @@ class TradingPlatformMock(ITradingPlatform):
     def get_orders(self,symbol:str="",strategy_code:str="")->list[dict]:
         ...     
     def get_latest_tick(self,symbol:str)->dict:
-        return self.DATA_PROVIDER.get_latest_tick(symbol)
+        return None
     
     # def get_min_volume(self,symbol:str)->float:
     #     return 0.01

@@ -1,5 +1,5 @@
 from typing import Protocol
-
+import pandas as pd
 from events.events import DataEvent, OrderEvent
 
 
@@ -36,6 +36,20 @@ class ITradingPlatform(Protocol):
         ...
     def create_and_put_place_peding_order_event(self,
                                                     order_event:OrderEvent)->None:
+        ...
+    def get_latest_closed_bar(self,symbol: str,timeframe : str)->pd.Series:
+        ...
+    def get_lastest_close_bars(self,symbol:'str',timeframe:'str',num_bars:int=1)->pd.DataFrame:
+        ...
+        
+    def get_latest_tick(self, symbol:str)->dict:
+        ...
+    
+    def get_symbol_info(self, symbol:str)->dict:
+        ...
+    
+    def check_for_new_data(self,timeframe:str)->None:
+
         ...
         
 
