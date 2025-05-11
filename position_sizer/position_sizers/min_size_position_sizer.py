@@ -1,14 +1,17 @@
 from data_provider.data_provider import DataProvider
 from ..interfaces.position_sizer_interface import IPositionSizing
 from events.events import SignalEvent
-import  MetaTrader5  as mt5
+from trading_platform.trading_platform import TradingPlatform
 
 
 class MinSizePositionSizer(IPositionSizing):
+    def __init__(self,trading_platform:TradingPlatform):
+        self.TRADING_PLATFORM = trading_platform
+        
     def size_signal(self, 
                     signal_event: SignalEvent ,
                     data_provider :DataProvider)->float:
-        volume = mt5.symbol_info(signal_event.symbol).volume_min
+        volume = self.TRADING_PLATFORM.get_min_volume(signal_event.symbol)
         if volume is not None:
             return volume
         else:

@@ -1,10 +1,10 @@
 
 
 from queue import Queue
-import MetaTrader5 as mt5
 
 from data_provider.data_provider import DataProvider
 from events.events import SignalEvent, SizingEvent
+from trading_platform.trading_platform import TradingPlatform
 from .interfaces.position_sizer_interface import IPositionSizing
 from .position_sizers.fix_size_position_sizer import FixSizePositionSizer
 from .position_sizers.min_size_position_sizer import MinSizePositionSizer
@@ -20,14 +20,16 @@ class PositionSizer(IPositionSizing):
     def __init__(self, 
                  event_queue:Queue , 
                  sizing_properties:BaseSizerProps,
-                 data_provider : DataProvider):
+                 data_provider : DataProvider,
+                 trading_platform:TradingPlatform):
         self.event_queue  = event_queue
-        self.position_sizing_method = self._get_position_sizing_method(sizing_properties)
         self.DATA_PROVIDER  = data_provider
+        self.TRADING_PLATFORM = trading_platform
+        self.position_sizer = self._get_position_sizer(sizing_properties)
          
         
-    def _get_position_sizing_method(self,
-                                    sizing_props : BaseSizerProps)->IPositionSizing:
+    def _get_position_sizer(self,
+                            sizing_props : BaseSizerProps)->IPositionSizing:
         """
         Depending on the properties, returns an instance of the Position Sizer.
 
@@ -38,13 +40,13 @@ class PositionSizer(IPositionSizing):
             IPositionSizing: _description_
         """
         if isinstance(sizing_props,MinSizingProps):
-            return  MinSizePositionSizer()
+            return  MinSizePositionSizer(trading_platform=self.TRADING_PLATFORM)
         
         elif isinstance(sizing_props,FixedSizingProps):
-            return FixSizePositionSizer(properties=sizing_props)
+            return FixSizePositionSizer(properties=sizing_props,trading_platform=self.TRADING_PLATFORM)
         
         elif isinstance(sizing_props,RiskPctSizingProps):
-            return RiskPctPositionSizer(properties=sizing_props)
+            return RiskPctPositionSizer(properties=sizing_props,trading_platform=self.TRADING_PLATFORM)
         else: 
             raise Exception (f"ERROR : Sizing method unknown: {sizing_props}")
         
@@ -68,13 +70,13 @@ class PositionSizer(IPositionSizing):
            
     def size_signal(self, signal_event: SignalEvent) -> None:
         #get the volume from the sizing selected
-        volume = self.position_sizing_method.size_signal(
+        volume = self.position_sizer.size_signal(
                                                         signal_event=signal_event,
                                                         data_provider=self.DATA_PROVIDER)
         
                
         # we can check the volume
-        if volume < mt5.symbol_info(signal_event.symbol).volume_min:
+        if volume < self.TRADING_PLATFORM.get_symbol_info(signal_event.symbol).volume_min:
             print(f"Error : the volumen {volume} is less than the minimun volume allowed for the symbol {signal_event.symbol}")
             return None
         

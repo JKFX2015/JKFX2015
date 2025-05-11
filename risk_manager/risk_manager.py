@@ -1,29 +1,33 @@
 from queue import Queue
-import MetaTrader5 as mt5
 
 from data_provider.data_provider import DataProvider
 from events.events import SizingEvent, OrderEvent
 from portfolio.portfolio import Portfolio
 from risk_manager.properties.risk_manager_properties import BaseRiskProps, MaxLeverageFactorRiskProps
 from risk_manager.risk_managers.max_leverage_factor_risk_manager import MaxLeverageFactorRiskManager
+from trading_platform.trading_platform import TradingPlatform
 from .interfaces.risk_manager_interface import IRiskManager
 from utils.utils import Utils
+from trading_platform.ports.trading_platform_constants import *
 
 class RiskManager(IRiskManager):
     def __init__(self,
                  event_queue : Queue,
                  data_provider : DataProvider,
                  portfolio : Portfolio,
-                 risk_props: BaseRiskProps):
+                 risk_props: BaseRiskProps,
+                 trading_platform:TradingPlatform):
         
         self.event_queue = event_queue
         self.DATA_PROVIDER = data_provider
         self.PORTFOLIO = portfolio
-        self.risk_managment_method = self._get_risk_managment_props(risk_props)
-
-    def _get_risk_managment_props(self,risk_props: BaseRiskProps) ->IRiskManager:
+        self.TRADING_PLATFORM = trading_platform
+        self.risk_managment_method = self._get_risk_managment(risk_props)
+        
+    def _get_risk_managment(self,risk_props: BaseRiskProps) ->IRiskManager:
         if isinstance(risk_props,MaxLeverageFactorRiskProps):
-            return MaxLeverageFactorRiskManager(properties=risk_props)
+            return MaxLeverageFactorRiskManager(properties = risk_props,
+                                                trading_platform = self.TRADING_PLATFORM)
         else : 
             raise Exception("ERROR : Risk Managment: Risk Managment method unkown!!!!")
        
@@ -47,7 +51,8 @@ class RiskManager(IRiskManager):
                                            volume : float,
                                            position_type: int)->float:
         
-        symbol_info = mt5.symbol_info(symbol)
+        symbol_info = self.TRADING_PLATFORM.get_symbol_info(symbol)
+        
         """operated units in the symbol units example(amount base, oil barril, etc)
             in unit base XAUUSD   --> gold onze
             in unit sp500         --> SP500
@@ -60,12 +65,12 @@ class RiskManager(IRiskManager):
         
         value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol)['bid']
         
-        account_ccy= mt5.account_info().currency
+        account_ccy= self.TRADING_PLATFORM.get_account_info().currency
         
         value_traded_in_acc_ccy = Utils.convert_currency_amount_to_another_currency(value_traded_in_profit_ccy,
                                                                                     symbol_info.currency_profit,
                                                                                     account_ccy)
-        if position_type==mt5.ORDER_TYPE_SELL:
+        if position_type==ORDER_TYPE_SELL:
             return -value_traded_in_acc_ccy    
         else:
             return value_traded_in_acc_ccy
@@ -87,7 +92,7 @@ class RiskManager(IRiskManager):
         
         current_positions_value_acc_ccy= self._compute_current_value_of_postions_in_account_currency()
         
-        position_type =  mt5.ORDER_TYPE_BUY if sizing_event.signal == "BUY" else mt5.ORDER_TYPE_SELL
+        position_type = ORDER_TYPE_BUY if sizing_event.signal == "BUY" else ORDER_TYPE_SELL
         
         """ Get the new position value in the currency account"""
         new_position_value_acc_ccy = self._compute_value_of_position_acc_ccy(sizing_event.symbol,
@@ -102,5 +107,5 @@ class RiskManager(IRiskManager):
         if new_volume>0.0: 
             "put order event in the queue"
             self._create_and_put_order_event(sizing_event,new_volume)
-            pass
+            
         

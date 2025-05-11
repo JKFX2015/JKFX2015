@@ -3,7 +3,7 @@ from data_provider.data_provider import DataProvider
 from events.events import DataEvent,SignalEvent,SignalType, OrderType
 from order_executor.order_executor import OrderExecutor
 from ..interfaces.signal_generator_interface import ISignalGenerator
-from portfolio.portfolio import Portfolio
+from portfolio.portfolio_back import Portfolio
 # import pandas as pd
 # import MetaTrader5 as mt5
 

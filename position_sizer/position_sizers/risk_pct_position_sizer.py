@@ -2,14 +2,15 @@ from data_provider.data_provider import DataProvider
 from events.events import OrderType, SignalEvent, SignalType
 from position_sizer.interfaces.position_sizer_interface import IPositionSizing
 from position_sizer.properties.position_sizer_properties import RiskPctSizingProps
-import MetaTrader5 as mt5
+from trading_platform.trading_platform import TradingPlatform
 
 from utils.utils import Utils
 
 class RiskPctPositionSizer(IPositionSizing):
     
-    def __init__(self,properties : RiskPctSizingProps) -> None:
+    def __init__(self,properties : RiskPctSizingProps,trading_platform:TradingPlatform) -> None:
         self.risk_pct = properties.risk_pct
+        self.TRADING_PLATFORM = trading_platform
         
         
     def size_signal(self, signal_event: SignalEvent, data_provider: DataProvider) -> float:
@@ -24,10 +25,10 @@ class RiskPctPositionSizer(IPositionSizing):
             return 0.0
         
         #get base currency from the info account
-        account_info = mt5.account_info()
+        account_info = self.TRADING_PLATFORM.get_account_info()
         
         #get symbol info to calculate the risk
-        symbol_info = mt5.symbol_info(signal_event.symbol)
+        symbol_info = self.TRADING_PLATFORM.get_symbol_info(signal_event.symbol)
         
         #Recover price in 
         
