@@ -1,17 +1,30 @@
 from events.events import SizingEvent
 from risk_manager.interfaces.risk_manager_interface import IRiskManager
 from risk_manager.properties.risk_manager_properties import MaxLeverageFactorRiskProps
-import MetaTrader5 as mt5
 import sys
 
+from trading_platform.ports.trading_platform_interface import ITradingPlatform
+
 class MaxLeverageFactorRiskManager(IRiskManager):
-    
-    def __init__(self,properties:MaxLeverageFactorRiskProps) -> None:
+    """
+    This class is used to manage the risk of the portfolio.
+    It checks if the new position is compliant with the max leverage factor.
+    """
+    def __init__(self,properties:MaxLeverageFactorRiskProps,
+                 trading_platform:ITradingPlatform) -> None:
+        """_summary_
+
+        Args:
+            properties (MaxLeverageFactorRiskProps): _description_
+            trading_platform (ITradingPlatform): _description_
+        """
+   
         self.max_leverage_factor = properties.max_leverage_factor
+        self.TRADING_PLATFORM = trading_platform
 
 
     def _compute_leverage_factor(self,account_value_acc_ccy: float)->float:
-        account_equity = mt5.account_info().equity
+        account_equity = self.TRADING_PLATFORM.get_account_info().equity
         if account_equity <=0 :
             return sys.float_info.max
         else :

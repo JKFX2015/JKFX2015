@@ -153,7 +153,8 @@ if __name__=="__main__":
     RISK_MANAGER = RiskManager(event_queue=events_queue,
                                data_provider=DATAPROVIDER,
                                portfolio=PORTFOLIO,
-                               risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5))
+                               risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5),
+                               trading_platform=PLATFORM)
     
     NOTIFICATIONS  = NotificationService(
        TelegramNotificationProperties(

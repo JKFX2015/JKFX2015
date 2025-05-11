@@ -25,11 +25,11 @@ class PositionSizer(IPositionSizing):
         self.event_queue  = event_queue
         self.DATA_PROVIDER  = data_provider
         self.TRADING_PLATFORM = trading_platform
-        self.position_sizing_method = self._get_position_sizing_method(sizing_properties)
+        self.position_sizer = self._get_position_sizer(sizing_properties)
          
         
-    def _get_position_sizing_method(self,
-                                    sizing_props : BaseSizerProps)->IPositionSizing:
+    def _get_position_sizer(self,
+                            sizing_props : BaseSizerProps)->IPositionSizing:
         """
         Depending on the properties, returns an instance of the Position Sizer.
 
@@ -70,7 +70,7 @@ class PositionSizer(IPositionSizing):
            
     def size_signal(self, signal_event: SignalEvent) -> None:
         #get the volume from the sizing selected
-        volume = self.position_sizing_method.size_signal(
+        volume = self.position_sizer.size_signal(
                                                         signal_event=signal_event,
                                                         data_provider=self.DATA_PROVIDER)
         

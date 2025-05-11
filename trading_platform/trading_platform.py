@@ -9,14 +9,16 @@ from trading_platform.trading_platforms.platform_mt5 import TradingPlatformMt5
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps, MT5PlatformProps, MockTradingPlatformProps
 
+
 class TradingPlatform(ITradingPlatform):
+
     
     def __init__(self,
                  data_provider:DataProvider,
                  platform_props:BaseTradingPlatformProps,
                  event_queue:Queue):
         
-        
+        # self.TRADING_PLATFORM_CONSTANTS = TradingPlatformConstants()
         self.platform_props = platform_props
         self.DATA_PROVIDER = data_provider
         self.event_queue = event_queue
