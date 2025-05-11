@@ -79,8 +79,15 @@ if __name__=="__main__":
     # #Main modules frameworks
     
     # connect= PlatformConnector(symbol_list=symbols)
+    platform_props = MT5PlatformProps(server=config["platform"]["server"],
+                                     path=config["platform"]["path"],
+                                     login=config["platform"]["login"],
+                                     password=config["platform"]["password"],
+                                     timeout=config["platform"]["timeout"],
+                                     portable=config["platform"]["portable"],
+                                     symbol_list=symbols)
     
-    DATAPROVIDER = DataProvider (events_queue=events_queue,symbol_list=symbols,timeframe=timeframe)
+    
     
     platform_props = MT5PlatformProps(server=config["platform"]["server"],
                                      path=config["platform"]["path"],
@@ -95,11 +102,16 @@ if __name__=="__main__":
 
     PORTFOLIO = Portfolio(props=portfolio_props)
     
-    PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,
+    PLATFORM = TradingPlatform(
                                platform_props=platform_props,
                                portfolio=PORTFOLIO,
                                event_queue=events_queue
                                )
+    
+    DATAPROVIDER = DataProvider (events_queue=events_queue,
+                                 symbol_list=symbols,
+                                 timeframe=timeframe,
+                                 trading_platform=PLATFORM)
     PLATFORM.connect()
 
         

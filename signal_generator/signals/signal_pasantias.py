@@ -77,7 +77,7 @@ class SignalPasantias(ISignalGenerator):
         open_positions = portfolio.get_number_of_strategy_open_positions_by_symbol(symbol=symbol)
                 
         #we'll detect a buy signal
-        points = data_provider.get_symbol_info(symbol=symbol)['point']
+        points = data_provider.get_symbol_info(symbol=symbol).point
         signal  =""
         if open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
             if open_positions['SHORT'] >0:
@@ -85,7 +85,7 @@ class SignalPasantias(ISignalGenerator):
                 order_executor.close_strategy_short_position_by_symbol(symbol=symbol)
 
             signal = SignalType.BUY
-            price  = data_provider.get_latest_tick(symbol=symbol)['ask']
+            price  = data_provider.get_latest_tick(symbol=symbol).ask
             self.on_position = 1
             sl_price = price - points*self.sl_points if self.sl_points>0 else 0
             tp_price = price + points*self.tp_points if self.tp_points>0 else 0
@@ -98,7 +98,7 @@ class SignalPasantias(ISignalGenerator):
                 order_executor.close_strategy_long_position_by_symbol(symbol=symbol)
             
             signal = SignalType.SELL
-            price  = data_provider.get_latest_tick(symbol=symbol)['bid']
+            price  = data_provider.get_latest_tick(symbol=symbol).bid
             self.on_position = 1
             sl_price = price + points*self.sl_points if self.sl_points>0 else 0
             tp_price = price - points*self.tp_points if self.tp_points>0 else 0

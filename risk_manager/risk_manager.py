@@ -63,7 +63,7 @@ class RiskManager(IRiskManager):
         traded_units = volume * symbol_info.trade_contract_size
         
         
-        value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol)['bid']
+        value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol).bid
         
         account_ccy= self.TRADING_PLATFORM.get_account_info().currency
         
