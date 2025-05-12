@@ -14,6 +14,7 @@ symbol_list:
     - USDJPY
     - USDCAD
     - AUDUSD
+    - .USTECHCash
 magic_number: 99988
 
 timeframe: 1min
@@ -24,8 +25,5 @@ DMRI_config:
   rules:
     - name: rule1
       description: "Rule 1"
-      condition: "(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)"
-    - name: rule2
-      description: "Rule 2"
-      condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
-
+      condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+    

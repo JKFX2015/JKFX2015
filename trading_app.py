@@ -2,6 +2,7 @@ import argparse
 from queue import Queue
 import os
 import yaml
+from data_provider.ports.data_provider_props import MT5DataProviderProps
 from notifications.notifications import NotificationService
 from notifications.properties.properties import TelegramNotificationProperties
 from order_executor.order_executor import OrderExecutor
@@ -47,8 +48,8 @@ if __name__=="__main__":
     
     
     
-    with open("config/Bot1.yaml", "r") as file:
-        config = yaml.safe_load(file)
+    # with open("config/Bot1.yaml", "r") as file:
+    #     config = yaml.safe_load(file)
     symbols = config["symbol_list"]
     
     timeframe = config["timeframe"]
@@ -65,22 +66,14 @@ if __name__=="__main__":
     direction = config["DMRI_config"]["direction"]  
     
     
-    # mac_props = MACrossoverProps(timeframe=timeframe,fast_period=25,slow_period=50)
-        
-    # rsi_props= RSIMRProps(timeframe=timeframe,
-    #                       rsi_period=14,
-    #                       rsi_lower=30,
-    #                       rsi_upper=70,
-    #                       sl_points=200,
-    #                       tp_points=400)
+    dataprovider_props = MT5DataProviderProps(symbol_list=symbols,timeframe=timeframe)
     
+    DATAPROVIDER = DataProvider (events_queue=events_queue,props=dataprovider_props)
+    
+    portfolio_props = MT5PortfolioProps(
+                magic_number=magic_number)
 
-    
-    # #Main modules frameworks
-    
-    # connect= PlatformConnector(symbol_list=symbols)
-    
-    DATAPROVIDER = DataProvider (events_queue=events_queue,symbol_list=symbols,timeframe=timeframe)
+    PORTFOLIO = Portfolio(props=portfolio_props)
     
     platform_props = MT5PlatformProps(server=config["platform"]["server"],
                                      path=config["platform"]["path"],
@@ -90,10 +83,7 @@ if __name__=="__main__":
                                      portable=config["platform"]["portable"],
                                      symbol_list=symbols)
     
-    portfolio_props = MT5PortfolioProps(
-                magic_number=magic_number)
-
-    PORTFOLIO = Portfolio(props=portfolio_props)
+    
     
     PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,
                                platform_props=platform_props,

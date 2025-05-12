@@ -68,7 +68,7 @@ class SignalPasantias(ISignalGenerator):
         symbol = data_event.symbol
         
         #get data to calculate RSI indicator
-        bars = data_provider.get_lastest_close_bars(symbol,self.timeframe, self.min_periods+1)
+        bars = data_provider.get_latest_closed_bars(symbol,self.timeframe, self.min_periods+1)
         
         # calculate RSI
         # rsi = self._compute_rsi(bars['close'])

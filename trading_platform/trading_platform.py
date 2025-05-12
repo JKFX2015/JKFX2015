@@ -73,13 +73,13 @@ class TradingPlatform(ITradingPlatform):
     def cancel_pending_order_by_ticket(self, ticket : int)->None:
         self.platform_type.cancel_pending_order_by_ticket(ticket)
     
-    def close_position_by_ticket(self,ticket:int , data_event:DataEvent)->None:
-        self.platform_type.close_position_by_ticket(ticket,data_event)  
+    def close_position_by_ticket(self,ticket:int )->None:
+        self.platform_type.close_position_by_ticket(ticket)  
     
-    def close_strategy_long_position_by_symbol(self,symbol:str, data_event:DataEvent)->None:
-        self.platform_type.close_strategy_long_position_by_symbol(symbol,data_event)
+    def close_strategy_long_position_by_symbol(self,symbol:str)->None:
+        self.platform_type.close_strategy_long_position_by_symbol(symbol)
     
-    def close_strategy_short_position_by_symbol(self,symbol:str, data_event : DataEvent)->None:
-        self.platform_type.close_strategy_short_position_by_symbol(symbol,data_event)   
+    def close_strategy_short_position_by_symbol(self,symbol:str)->None:
+        self.platform_type.close_strategy_short_position_by_symbol(symbol)   
     
     
