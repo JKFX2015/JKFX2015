@@ -56,7 +56,7 @@ class TradingPlatformMt5(ITradingPlatform):
         """
         print("*"*50)
         if mt5.initialize(
-            PATH = self.platform_props.path ,                     
+            path = self.platform_props.path ,                     
             login = self.platform_props.login  ,              
             password=self.platform_props.password,
             server=self.platform_props.server,          

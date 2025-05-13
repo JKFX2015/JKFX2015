@@ -1,0 +1,24 @@
+platform:
+    name: mt5_dukas
+    type: mt5
+    path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
+    login: 1707505160
+    password: RE~$w4g.
+    server: Dukascopy-demo-mt5-1
+    timeout: 10000
+    portable: false
+
+symbol_list:
+    - BTCUSD
+magic_number: 99988
+
+timeframe: 1min
+DMRI_config:
+  output_metadata_path: "DMRI_files/_metadata.json"
+  period_ahead: 2
+  direction: "up"
+  rules:
+    - name: rule1
+      description: "Rule 1"
+      condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+    
