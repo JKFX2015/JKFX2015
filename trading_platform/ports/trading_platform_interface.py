@@ -1,7 +1,7 @@
 from typing import Protocol
 
-from events.events import DataEvent, OrderEvent
-
+from events.events import  OrderEvent
+import polars as pl
 
 class ITradingPlatform(Protocol):
     def connect(self)->bool:
@@ -37,5 +37,17 @@ class ITradingPlatform(Protocol):
     def create_and_put_place_peding_order_event(self,
                                                     order_event:OrderEvent)->None:
         ...
-        
+    def get_latest_closed_bar(self,symbol:str=None,timeframe:str='1min')->pl.Series:
+        ...
+
+    def get_latest_closed_bars(self,symbol:str=None,timeframe:str='1min',num_bars:int=1)->pl.DataFrame:
+        ...    
+    def get_latest_tick(self, symbol:str=None)->dict:
+        ...
+
+    def check_for_new_data(self)->None:
+        ...
+    
+    def get_symbol_info(self, symbol:str)->dict:
+        ...
 

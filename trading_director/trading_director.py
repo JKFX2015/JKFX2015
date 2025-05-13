@@ -42,7 +42,7 @@ class TradingDirector():
             'SIZING' :  self._handle_sizing_event,
             'ORDER' : self._handle_order_event,
             'EXECUTION' : self._handle_execution_event,
-            'PENDING' : self._handle_pendiong_order_event,
+            'PENDING' : self._handle_pending_order_event,
         }
         self.ORDER_EXECUTOR = order_executer
         self.NOTIFICATIONS = notification_service
@@ -80,7 +80,7 @@ class TradingDirector():
         self._process_execution_or_pending_events(event)
         
         
-    def _handle_pendiong_order_event(self,
+    def _handle_pending_order_event(self,
                                      event : PlacedPendingOrderEvent) :
         
         print(f"{Utils.dateprint()} - New pending event recived {event.signal} for symbol {event.symbol} with volume {event.volume:.4f} with price {event.target_price}")

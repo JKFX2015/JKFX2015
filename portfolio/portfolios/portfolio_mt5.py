@@ -2,6 +2,7 @@ from portfolio.ports.portfolio_interface import IPortfolio
 from portfolio.ports.portfolio_properties import MT5PortfolioProps
 import MetaTrader5 as mt5
 
+
 class PortfolioMT5(IPortfolio):
     def __init__(self,props:MT5PortfolioProps):
         

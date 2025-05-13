@@ -2,6 +2,7 @@ from datetime import datetime
 from enum import Enum
 from pydantic import BaseModel
 import pandas as pd
+
 #Definition of any type of event.
 
 class EventType(str,Enum):
@@ -30,7 +31,8 @@ class DataEvent(BaseEvent):
     event_type : EventType = EventType.DATA
     symbol : str 
     data : pd.Series
-    
+    timeframe : str
+
 class SignalEvent(BaseEvent):
     event_type : EventType  =EventType.SIGNAL
     symbol : str

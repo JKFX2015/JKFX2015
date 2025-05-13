@@ -1,6 +1,10 @@
 from pydantic import BaseModel
 
-
+# class SymbolProps(BaseModel):
+#     name : str
+#     timeframe : str
+    
+    
 
 class BaseTradingPlatformProps(BaseModel):
     pass
@@ -12,8 +16,7 @@ class MT5PlatformProps(BaseTradingPlatformProps):
     password : str
     timeout : int
     portable : bool
-    symbol_list : list[str]
-    
-class MockTradingPlatformProps (BaseTradingPlatformProps):
-    pass
+    symbols : list[str]
+    timeframes : list[str]
+
     

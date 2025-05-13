@@ -9,14 +9,15 @@ from events.events import DataEvent
 import MetaTrader5 as mt5
 import pandas as pd
 
-
 class DataProviderMT5(IDataProvider):
-    def __init__(self,events_queue:queue.Queue, props: BaseDataProviderProps):
+    def __init__(self,events_queue:queue.Queue,
+                 props: BaseDataProviderProps):
         
         self.events_queue = events_queue
         self.symbols:list = props.symbol_list
         self.timeframe :str= props.timeframe
-        
+        self.PLATFOMR :  props.platform
+
         #dictionary to save the last datetime from the last candle for every symbol.
         self.last_bar_datetime : Dict [str,datetime] = {symbol:datetime.min for symbol in self.symbols}
     

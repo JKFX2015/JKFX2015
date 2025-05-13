@@ -5,6 +5,7 @@ from events.events import SizingEvent, OrderEvent
 from portfolio.portfolio import Portfolio
 from risk_manager.properties.risk_manager_properties import BaseRiskProps, MaxLeverageFactorRiskProps
 from risk_manager.risk_managers.max_leverage_factor_risk_manager import MaxLeverageFactorRiskManager
+
 from trading_platform.trading_platform import TradingPlatform
 from .interfaces.risk_manager_interface import IRiskManager
 from utils.utils import Utils
@@ -63,7 +64,7 @@ class RiskManager(IRiskManager):
         traded_units = volume * symbol_info.trade_contract_size
         
         
-        value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol)['bid']
+        value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol).bid
         
         account_ccy= self.TRADING_PLATFORM.get_account_info().currency
         

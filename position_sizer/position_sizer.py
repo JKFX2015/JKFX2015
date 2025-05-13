@@ -22,6 +22,8 @@ class PositionSizer(IPositionSizing):
                  sizing_properties:BaseSizerProps,
                  data_provider : DataProvider,
                  trading_platform:TradingPlatform):
+        
+        
         self.event_queue  = event_queue
         self.DATA_PROVIDER  = data_provider
         self.TRADING_PLATFORM = trading_platform

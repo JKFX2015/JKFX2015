@@ -2,6 +2,7 @@ import argparse
 from queue import Queue
 import os
 import yaml
+from data_provider.data_provider import DataProvider
 from data_provider.ports.data_provider_props import MT5DataProviderProps
 from notifications.notifications import NotificationService
 from notifications.properties.properties import TelegramNotificationProperties
@@ -10,9 +11,6 @@ from order_executor.order_executor import OrderExecutor
 from portfolio.ports.portfolio_properties import MT5PortfolioProps
 from trading_platform.trading_platform import TradingPlatform
 from trading_platform.ports.trading_platform_properties import MT5PlatformProps
-from platform_connector.platform_connector import PlatformConnector
-
-from data_provider.data_provider import DataProvider
 
 from portfolio.portfolio import Portfolio
 
@@ -22,7 +20,7 @@ from position_sizer.properties.position_sizer_properties import MinSizingProps,F
 from risk_manager.properties.risk_manager_properties import MaxLeverageFactorRiskProps
 from risk_manager.risk_manager import RiskManager
 
-from signal_generator.properties.signal_generator_properties import MACrossoverProps, PasantiasProps, RSIMRProps
+from signal_generator.properties.signal_generator_properties import  PasantiasProps
 from trading_director.trading_director import TradingDirector
 from signal_generator.signal_generator import  SignalGenerator
 
@@ -50,9 +48,17 @@ if __name__=="__main__":
     
     # with open("config/Bot1.yaml", "r") as file:
     #     config = yaml.safe_load(file)
-    symbols = config["symbol_list"]
+    config_data = config["platform_data"]
+    config_trading = config["platform"]
+    symbols = [symbol["name"] for symbol in config_trading["symbols"]]
+    timeframes = [symbol["timeframe"] for symbol in config_trading["symbols"]]
     
-    timeframe = config["timeframe"]
+    symbols_data = [symbol["name"] for symbol in config_data["symbols"]]
+    timeframes_data = [symbol["timeframe"] for symbol in config_data["symbols"]]
+    
+    if len(symbols_data) != len(symbols):
+        print("Error: El número de símbolos de datos no coincide con el número de símbolos de trading")
+        raise ValueError("El número de símbolos de datos no coincide con el número de símbolos de trading")
     
     magic_number = config["magic_number"]
     
@@ -66,64 +72,59 @@ if __name__=="__main__":
     direction = config["DMRI_config"]["direction"]  
     
     
-    dataprovider_props = MT5DataProviderProps(symbol_list=symbols,timeframe=timeframe)
-    
-    DATAPROVIDER = DataProvider (events_queue=events_queue,props=dataprovider_props)
+
     
     portfolio_props = MT5PortfolioProps(
                 magic_number=magic_number)
 
     PORTFOLIO = Portfolio(props=portfolio_props)
     
-    platform_props = MT5PlatformProps(server=config["platform"]["server"],
+    platform_trading_props = MT5PlatformProps(server=config["platform"]["server"],
                                      path=config["platform"]["path"],
                                      login=config["platform"]["login"],
                                      password=config["platform"]["password"],
                                      timeout=config["platform"]["timeout"],
                                      portable=config["platform"]["portable"],
-                                     symbol_list=symbols)
+                                     symbols=symbols,
+                                     timeframes=timeframes)
     
     
     
-    PLATFORM = TradingPlatform(data_provider=DATAPROVIDER,
-                               platform_props=platform_props,
+    PLATFORM_TRADING = TradingPlatform(platform_props=platform_trading_props,
                                portfolio=PORTFOLIO,
                                event_queue=events_queue
                                )
-    PLATFORM.connect()
+    
+    platform_data_props = MT5PlatformProps(server=config["platform_data"]["server"],
+                                     path=config["platform_data"]["path"],
+                                     login=config["platform_data"]["login"],
+                                     password=config["platform_data"]["password"],
+                                     timeout=config["platform_data"]["timeout"],
+                                     portable=config["platform_data"]["portable"],
+                                     symbols=symbols_data,
+                                     timeframes=timeframes_data)
+    
+    
+    
+    PLATFORM_DATA = TradingPlatform(platform_props=platform_data_props,
+                               portfolio=PORTFOLIO,
+                               event_queue=events_queue
+                               )
+    # PLATFORM_TRADING.connect()
 
+    #                              )
+    DATAPROVIDER = DataProvider (events_queue=events_queue, 
+                                 platform=PLATFORM_DATA)
         
 
-    # platform_props = MockPlatformProps(
-    #             path="",
-    #             login=0,
-    #             password="",
-    #             server="",
-    #             timeout=0,
-    #             portable=False,
-    #             symbol_list=symbols)
-    # PORTFOLIO  = Portfolio(magic_number=magic_number)
+ 
     
     ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
                                    portfolio=PORTFOLIO,
-                                   trading_platform=PLATFORM)
+                                   trading_platform=PLATFORM_TRADING)
     
-    # SIGNAL_GENERATOR = SignalMACrossover(events_queue=events_queue, 
-    #                                         data_provider=DATAPROVIDER,
-    #                                         portfolio=PORTFOLIO,
-    #                                         timeframe=timeframe,
-    #                                         fast_period=25,
-    #                                         slow_period=50,
-    #                                         order_executor=ORDER_EXECUTOR,)
-    
-    # SIGNAL_GENERATOR = SignalGenerator(
-    #     events_queue=events_queue,
-    #     data_provider=DATAPROVIDER,
-    #     portfolio=PORTFOLIO,
-    #     order_executor=ORDER_EXECUTOR,
-    #     signal_properties=mac_props)
-    pasantias_props = PasantiasProps(timeframe=timeframe,
-                                #  rule=["(ratio_HL <= 1.0003614) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.000331)"],
+
+    pasantias_props = PasantiasProps(
                                     rule=rules,
                                     output_metadata_path=output_metadata_path,
                                     direction=direction,  #up or down
@@ -144,13 +145,13 @@ if __name__=="__main__":
                                    sizing_properties=FixedSizingProps(volume=0.05),  #(volume=0.09),         #9% de riesgo
                                 #    sizing_properties=RiskPctSizingProps(risk_pct=0.01),
                                    data_provider=DATAPROVIDER,
-                                   trading_platform=PLATFORM)
+                                   trading_platform=PLATFORM_TRADING)
 
     RISK_MANAGER = RiskManager(event_queue=events_queue,
                                data_provider=DATAPROVIDER,
                                portfolio=PORTFOLIO,
                                risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5),
-                               trading_platform=PLATFORM)
+                               trading_platform=PLATFORM_TRADING)
     
     NOTIFICATIONS  = NotificationService(
        TelegramNotificationProperties(

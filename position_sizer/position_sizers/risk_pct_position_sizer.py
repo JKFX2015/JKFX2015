@@ -35,7 +35,7 @@ class RiskPctPositionSizer(IPositionSizing):
         if signal_event.taget_order == OrderType.MARKET : 
             # get the last price available in the market
             last_tick  = data_provider.get_latest_tick(signal_event.symbol)
-            entry_price = last_tick['ask'] if signal_event.signal == SignalType.BUY else last_tick['bid']
+            entry_price = last_tick.ask if signal_event.signal == SignalType.BUY else last_tick.bid
             signal_event.target_price = entry_price #Added for control .
         else :     
             #If the type of order is limit or stop

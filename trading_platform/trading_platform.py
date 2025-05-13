@@ -1,29 +1,26 @@
 
 
 from queue import Queue
-from data_provider.data_provider import DataProvider
-from events.events import DataEvent, OrderEvent
+from events.events import OrderEvent
 from portfolio.portfolio import Portfolio
+import polars as pl
 from trading_platform.ports.account_info import AccountInfo
 from trading_platform.ports.symbol_info import SymbolInfo
-from trading_platform.trading_platforms.platform_mock import TradingPlatformMock
+from trading_platform.ports.tick_info import TickInfo
 from trading_platform.trading_platforms.platform_mt5 import TradingPlatformMt5
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
-from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps, MT5PlatformProps, MockTradingPlatformProps
+from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps, MT5PlatformProps
 
 
 class TradingPlatform(ITradingPlatform):
 
     
     def __init__(self,
-                 data_provider : DataProvider,
                  platform_props : BaseTradingPlatformProps,
                  portfolio : Portfolio,
                  event_queue:Queue):
         
-        # self.TRADING_PLATFORM_CONSTANTS = TradingPlatformConstants()
         self.platform_props = platform_props
-        self.DATA_PROVIDER = data_provider
         self.event_queue = event_queue
         self.PORTFOLIO = portfolio
         self.platform_type = self._get_platform_type(platform_props)
@@ -31,14 +28,7 @@ class TradingPlatform(ITradingPlatform):
     def _get_platform_type(self,platform_props:BaseTradingPlatformProps)->str:
         
         if isinstance(platform_props,MT5PlatformProps):
-            return TradingPlatformMt5(self.DATA_PROVIDER,
-                                      platform_props , 
-                                      portfolio=self.PORTFOLIO,
-                                      event_queue=self.event_queue)
-        
-        elif isinstance(platform_props,MockTradingPlatformProps):
-            
-            return TradingPlatformMock(self.DATA_PROVIDER,
+            return TradingPlatformMt5(
                                       platform_props , 
                                       portfolio=self.PORTFOLIO,
                                       event_queue=self.event_queue)
@@ -80,6 +70,21 @@ class TradingPlatform(ITradingPlatform):
         self.platform_type.close_strategy_long_position_by_symbol(symbol)
     
     def close_strategy_short_position_by_symbol(self,symbol:str)->None:
-        self.platform_type.close_strategy_short_position_by_symbol(symbol)   
+        self.platform_type.close_strategy_short_position_by_symbol(symbol)  
+        
+        
+    def get_latest_closed_bar(self,symbol:str=None,timeframe:str='1min')->pl.Series:
+        return self.platform_type.get_latest_closed_bar(symbol,timeframe)
+
+    def get_latest_closed_bars(self,symbol:str=None,timeframe:str='1min',num_bars:int=1)->pl.DataFrame:
+        return self.platform_type.get_latest_closed_bars(symbol,timeframe=timeframe,num_bars=  num_bars)
     
+    def get_latest_tick(self, symbol:str=None)->TickInfo:
+        return self.platform_type.get_latest_tick(symbol)
+
+    def check_for_new_data(self)->None:
+        return self.platform_type.check_for_new_data()
+    
+    def get_symbol_info(self, symbol:str)->SymbolInfo:
+        return self.platform_type.get_symbol_info(symbol)
     

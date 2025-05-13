@@ -3,6 +3,7 @@
 from pydantic import BaseModel
 from datetime import datetime
 
+
 class PortfolioLine(BaseModel):
     symbol: str
     ticket: str

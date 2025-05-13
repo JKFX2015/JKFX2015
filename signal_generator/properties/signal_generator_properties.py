@@ -19,7 +19,6 @@ class RSIMRProps(BaseSignalProps):
     tp_points : int
     
 class PasantiasProps(BaseSignalProps):
-    timeframe :str
     rule :list[str] 
     output_metadata_path :str
     direction : str

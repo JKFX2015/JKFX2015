@@ -8,13 +8,44 @@ platform:
     timeout: 10000
     portable: false
 
-symbol_list:
-    - EURUSD
-    - GBPUSD
-    - USDJPY
-    - USDCAD
-    - AUDUSD
-    - .USTECHCash
+    symbols:
+        - name: EURUSD
+          timeframe: 1min
+        - name: GBPUSD
+          timeframe: 1min
+        - name: USDJPY
+          timeframe: 1min
+        - name: USDCAD
+          timeframe: 1min
+        - name: AUDUSD
+          timeframe: 1min
+        - name: .USTECHCash
+          timeframe: 1min
+
+platform_data:
+    name: mt5_roboforex
+    type: mt5
+    path: C:/Program Files/MetaTrader 5/terminal64.exe
+    login: 68231096
+    password: Test2025$
+    server: RoboForex-Pro
+    timeout: 10000
+    portable: false
+
+    symbols:
+        - name: EURUSD
+          timeframe: 1min
+        - name: GBPUSD
+          timeframe: 1min
+        - name: USDJPY
+          timeframe: 1min
+        - name: USDCAD
+          timeframe: 1min
+        - name: AUDUSD
+          timeframe: 1min
+        - name: .USTECHCash
+          timeframe: 1min
+
 magic_number: 99988
 
 timeframe: 1min
@@ -25,5 +56,5 @@ DMRI_config:
   rules:
     - name: rule1
       description: "Rule 1"
-      condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      condition: "(ratio_HL <= 1.00053) & (rsi_64 <= 60.51) & (rsi_64 >= 43.48) & (ratio_HO <= 1.00053)"
     
