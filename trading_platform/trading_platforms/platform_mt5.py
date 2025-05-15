@@ -316,9 +316,6 @@ class TradingPlatformMt5(ITradingPlatform):
         for position in positions:
             if position.symbol == symbol and position.type==ORDER_TYPE_BUY:
                 self.close_position_by_ticket(position.ticket)
-    
-    
-          
     def close_strategy_short_position_by_symbol(self,symbol: str)->None:
         
         #Get all positions opens in our strategy
