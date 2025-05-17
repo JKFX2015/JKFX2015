@@ -13,7 +13,7 @@ class FixSizePositionSizer(IPositionSizing):
         self.fix_volume = properties.volume
         self.TRADING_PLATFORM = trading_platform
     
-    def size_signal(self, signal_event: SignalEvent, data_provider: DataProvider) -> float:
+    def size_signal(self, signal_event: SignalEvent) -> float:
         #get fix position
         if self.fix_volume >= 0.0 :
             return self.fix_volume

@@ -8,7 +8,6 @@ from dotenv import load_dotenv,find_dotenv
 
 from trading_platform.ports.tick_info import TickInfo
 from events.events import DataEvent, ExecutionEvent, OrderEvent, SignalType
-from portfolio.portfolio import Portfolio
 from trading_platform.ports.account_info import AccountInfo
 from trading_platform.ports.symbol_info import SymbolInfo
 from trading_platform.ports.trading_platform_constants import *
@@ -21,12 +20,10 @@ class TradingPlatformMt5(ITradingPlatform):
     
     def __init__(self,
                  platform_props:BaseTradingPlatformProps,
-                 portfolio:Portfolio,
                  event_queue:Queue):
         
         self.event_queue = event_queue
         self.platform_props = platform_props
-        self.PORTFOLIO = portfolio
         self.timeframes = self.platform_props.timeframes
         self.symbols = self.platform_props.symbols
         #Buscamos el archivo .env y cargamos los valores
@@ -186,16 +183,15 @@ class TradingPlatformMt5(ITradingPlatform):
     
     
     def execute_market_order(self
-                              ,order_event : OrderEvent)->None :
+                              ,order_event : OrderEvent,
+                              magic_number:int)->None :
         
         if order_event.signal =='BUY':
             # type order Buy
             order_type = ORDER_TYPE_BUY    
         elif order_event.signal =="SELL":
             # type order Sell
-            
             order_type = ORDER_TYPE_SELL    
-            
         else: 
             raise  Exception(f"{Utils.dateprint()} - Error ORDER EXEC: the signal {order_event.signal} is not valid")
         
@@ -209,7 +205,7 @@ class TradingPlatformMt5(ITradingPlatform):
             "type": order_type,
             "price": order_event.target_price ,#mt5.symbol_info(order_event.symbol).ask if order_type != mt5.ORDER_TYPE_SELL else mt5.symbol_info(order_event.symbol).bid,
             "deviation": 0,
-            "magic": self.PORTFOLIO.magic,
+            "magic": magic_number,
             "comment": "FWK Market Order",
             "type_time": mt5.ORDER_TIME_GTC,
             # "type_filling": mt5.ORDER_FILLING_FOK,
@@ -228,7 +224,8 @@ class TradingPlatformMt5(ITradingPlatform):
         else : 
             print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
             
-    def send_pending_order(self,order_event : OrderEvent)->None:
+    def send_pending_order(self,order_event : OrderEvent,
+                           magic_number:int=None)->None:
         
         
         #check if it's STOP or LIMIT
@@ -250,7 +247,7 @@ class TradingPlatformMt5(ITradingPlatform):
             "type": order_type,
             "price": order_event.target_price,
             "deviation": 0,
-            "magic": self.PORTFOLIO.magic,
+            "magic": magic_number,
             "comment": "FWK Market Order",
             "type_time": mt5.ORDER_TIME_GTC,
             # "type_filling": mt5.ORDER_FILLING_FOK,
@@ -309,17 +306,19 @@ class TradingPlatformMt5(ITradingPlatform):
             
         else : 
             print(f"{Utils.dateprint()} - There was an error in closing the the position {ticket} for {position.symbol }: {result.comment}")
-    def close_strategy_long_position_by_symbol(self,symbol: str)->None:
+            
+            
+    def close_strategy_long_position_by_symbol(self,symbol: str, magic_number:int=None)->None:
         
         #Get all positions opens in our strategy
-        positions = self.PORTFOLIO.get_strategy_open_positions()
+        positions = self.get_strategy_open_positions(magic_number)
         for position in positions:
             if position.symbol == symbol and position.type==ORDER_TYPE_BUY:
                 self.close_position_by_ticket(position.ticket)
-    def close_strategy_short_position_by_symbol(self,symbol: str)->None:
+    def close_strategy_short_position_by_symbol(self,symbol: str, magic_number:int=None)->None:
         
         #Get all positions opens in our strategy
-        positions = self.PORTFOLIO.get_strategy_open_positions()
+        positions = self.get_strategy_open_positions(magic_number)
         for position in positions:
             if position.symbol == symbol and position.type==mt5.ORDER_TYPE_SELL:
                 self.close_position_by_ticket(position.ticket)    
@@ -562,3 +561,48 @@ class TradingPlatformMt5(ITradingPlatform):
                 data_event  = DataEvent(symbol=symbol, data=latest_bar,timeframe=timeframe)
                 # we have to add the event to the event stack
                 self.event_queue.put(data_event)
+                
+    def get_open_positions(self)->tuple:
+    
+        return mt5.positions_get()
+    
+    def get_strategy_open_positions(self ,magic_number: int = None)->tuple:
+        
+        positions = []  
+        for position in mt5.positions_get():
+            if position.magic == magic_number:
+                positions.append(position)
+        return tuple(positions)
+    
+    def get_number_of_open_positions_by_symbol(self,symbol: str) -> dict[str,int]:
+        
+        longs = 0
+        shorts = 0
+        for position in  mt5.positions_get(symbol=symbol):
+            if position.type == mt5.ORDER_TYPE_BUY:
+                longs +=1
+            else: 
+                shorts +=1
+                
+        return {'LONG':longs,'SHORT':shorts,'TOTAL':longs+shorts}
+        
+    def get_number_of_strategy_open_positions_by_symbol(self,symbol: str, magic_number: int)->dict[str,int]:
+        
+        longs = 0
+        shorts = 0
+        for position in  mt5.positions_get(symbol=symbol):
+            if position.magic == magic_number:
+                if position.type == mt5.ORDER_TYPE_BUY:
+                    longs +=1
+                else:
+                    shorts +=1
+                
+        return {'LONG':longs,'SHORT':shorts,'TOTAL':longs+shorts}
+    
+    def get_symbol_index(self,symbol:str)->int:
+        """
+        Get the index of a symbol in the symbols list.
+        """
+        if symbol not in self.symbols:
+            raise ValueError(f"The symbol {symbol} is not in the symbols list")
+        return self.symbols.index(symbol)

@@ -35,5 +35,6 @@ DMRI_config:
   rules:
     - name: rule1
       description: "Rule 1"
-      condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
     

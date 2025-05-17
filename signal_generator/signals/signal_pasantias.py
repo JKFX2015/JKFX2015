@@ -3,10 +3,9 @@ from queue import Queue
 import numpy as np
 import pandas as pd
 import polars as pl
-from data_provider.data_provider import DataProvider
 from events.events import DataEvent,SignalEvent,SignalType, OrderType
 from order_executor.order_executor import OrderExecutor
-from signal_generator.properties.signal_generator_properties import PasantiasProps
+from signal_generator.properties.signal_generator_props import PasantiasProps
 from ..interfaces.signal_generator_interface import ISignalGenerator
 from portfolio.portfolio import Portfolio
 
@@ -27,7 +26,8 @@ class SignalPasantias(ISignalGenerator):
         self.period_ahead = properties.period_ahead
         self.period_from_shutter= 0
         output_metadata_path = properties.output_metadata_path
-        
+        self.TRADING_PLATFORM = properties.trading_platform
+        self.DATA_PROVIDER = properties.data_provider
         self._metadata = load_metadata(output_metadata_path) 
         self.min_periods = get_min_periods(self.rule,self._metadata)
         
@@ -45,9 +45,9 @@ class SignalPasantias(ISignalGenerator):
     
     def _compute_rule(self, df_data: pl.DataFrame)->float : 
         
-        df,self.setup_code = get_setup_code(df_data , self.rule,self._metadata)
+        df ,self.setup_code = get_setup_code(df_data , self.rule,self._metadata)
         
-        # print(self.setup_code)
+        # df y i son variables que se utilizan en el setup_code al momento de evaluar la regla
         i=-1
         if eval(self.setup_code):
             
@@ -59,32 +59,33 @@ class SignalPasantias(ISignalGenerator):
     
             
     def generate_signal(self, data_event: DataEvent,
-                        data_provider: DataProvider, 
                         portfolio: Portfolio,
                         order_executor : OrderExecutor,) -> SignalEvent:
         
         #we get the event symbol
-        symbol = data_event.symbol
+        symbol_data = data_event.symbol
+
+        
+        symbol_trading = self.TRADING_PLATFORM.platform_props.symbols[self.DATA_PROVIDER.get_symbol_index(symbol_data)]
+        
         timeframe = data_event.timeframe
         #get data to calculate RSI indicator
-        bars = data_provider.get_latest_closed_bars(symbol, self.min_periods+1,timeframe)
-        
-        # calculate RSI
-        # rsi = self._compute_rsi(bars['close'])
-        
+        bars = self.DATA_PROVIDER.get_latest_closed_bars(symbol_data, timeframe=timeframe, num_bars=self.min_periods+1)
+               
         #we get open positions for the strategy
-        open_positions = portfolio.get_number_of_strategy_open_positions_by_symbol(symbol=symbol)
+        open_positions = self.TRADING_PLATFORM.get_number_of_strategy_open_positions_by_symbol(symbol=symbol_trading, magic_number=portfolio.magic)
                 
         #we'll detect a buy signal
-        points = data_provider.get_symbol_info(symbol=symbol).point
+        points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_data).point
         signal  =""
+        
         if open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
             if open_positions['SHORT'] >0:
                 #signal buy emited but we have a sell order.
-                order_executor.close_strategy_short_position_by_symbol(symbol=symbol)
+                order_executor.close_strategy_short_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
 
             signal = SignalType.BUY
-            price  = data_provider.get_latest_tick(symbol=symbol).ask
+            price  = self.TRADING_PLATFORM.get_latest_tick(symbol=symbol_trading).ask
             self.on_position = 1
             sl_price = price - points*self.sl_points if self.sl_points>0 else 0
             tp_price = price + points*self.tp_points if self.tp_points>0 else 0
@@ -94,10 +95,10 @@ class SignalPasantias(ISignalGenerator):
         elif open_positions['SHORT'] == 0  and self._compute_rule(bars) and self.direction=='down' and self.period_from_shutter ==0:
             if open_positions['LONG'] >0:
                 #signal buy emited but we have a sell order.
-                order_executor.close_strategy_long_position_by_symbol(symbol=symbol)
+                order_executor.close_strategy_long_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
             
             signal = SignalType.SELL
-            price  = data_provider.get_latest_tick(symbol=symbol).bid
+            price  = self.TRADING_PLATFORM.get_latest_tick(symbol=symbol_trading).bid
             self.on_position = 1
             sl_price = price + points*self.sl_points if self.sl_points>0 else 0
             tp_price = price - points*self.tp_points if self.tp_points>0 else 0
@@ -108,9 +109,9 @@ class SignalPasantias(ISignalGenerator):
             self.on_position = 0
             # Close positions
             if open_positions['LONG'] >0:
-                order_executor.close_strategy_long_position_by_symbol(symbol=symbol)
+                order_executor.close_strategy_long_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
             if open_positions['SHORT'] >0:
-                order_executor.close_strategy_short_position_by_symbol(symbol=symbol)
+                order_executor.close_strategy_short_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
             # Reset the period from shutter
             self.period_from_shutter = 0
             self.on_position = 0
@@ -124,13 +125,14 @@ class SignalPasantias(ISignalGenerator):
 
         if signal != "" :
             
-            signal_event = signal_event = SignalEvent(symbol= symbol, 
-                                                      signal= signal, 
-                                                      taget_order=OrderType.MARKET,
-                                                      target_price=price, 
-                                                      magic_number=portfolio.magic, 
-                                                      sl=sl_price, 
-                                                      tp=tp_price)
+            signal_event = SignalEvent(
+                symbol= symbol_trading, 
+                signal= signal, 
+                taget_order=OrderType.MARKET,
+                target_price=price, 
+                magic_number=portfolio.magic, 
+                sl=sl_price, 
+                tp=tp_price)
             return signal_event
             
 

@@ -27,7 +27,7 @@ class OrderExecutor():
                         order_event : OrderEvent)->None:
 
         if order_event.target_order == 'MARKET':
-            self.TRADING_PLATFORM.execute_market_order(order_event = order_event)
+            self.TRADING_PLATFORM.execute_market_order(order_event = order_event,magic_number=self.PORTFOLIO.magic)
         else: 
             #call method pending orders
             self.TRADING_PLATFORM.send_pending_order(order_event = order_event)
@@ -40,17 +40,18 @@ class OrderExecutor():
     def close_position_by_ticket(self, ticket:int)->None:
         self.TRADING_PLATFORM.close_position_by_ticket(ticket)
         
-    def close_strategy_long_position_by_symbol(self,symbol: str)->None:
-        self.TRADING_PLATFORM.close_strategy_long_position_by_symbol(symbol)
+    def close_strategy_long_position_by_symbol(self,symbol: str, magic_number:int)->None:
+        self.TRADING_PLATFORM.close_strategy_long_position_by_symbol(symbol,magic_number=magic_number)
         
                 
-    def close_strategy_short_position_by_symbol(self,symbol: str)->None:
-        self.TRADING_PLATFORM.close_strategy_short_position_by_symbol(symbol)
+    def close_strategy_short_position_by_symbol(self,symbol: str, magic_number:int)->None:
+        self.TRADING_PLATFORM.close_strategy_short_position_by_symbol(symbol,magic_number=magic_number)
 
                 
     def create_and_put_place_peding_order_event(self,
-                                                    order_event:OrderEvent)->None:
-        self.TRADING_PLATFORM.create_and_put_place_peding_order_event(order_event)
+                                                    order_event:OrderEvent,
+                                                    magic_number:int)->None:
+        self.TRADING_PLATFORM.create_and_put_place_peding_order_event(order_event,magic_number=magic_number)
         
     
    

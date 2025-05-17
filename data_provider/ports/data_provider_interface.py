@@ -7,10 +7,10 @@ from abc import ABC, abstractmethod
 
 class IDataProvider(ABC):
     @abstractmethod
-    def get_latest_closed_bar(self,symbol:str,timeframe : str="")->pl.Series:
+    def get_latest_closed_bar(self,symbol:str,timeframe : str="1min")->pl.Series:
         ...
     @abstractmethod
-    def get_latest_closed_bars(self,symbol:str,timeframe : str="",num_bars:int=1)->pl.DataFrame:
+    def get_latest_closed_bars(self,symbol:str,timeframe : str="1min",num_bars:int=1)->pl.DataFrame:
         ...    
     @abstractmethod
     def get_latest_tick(self, symbol:str)->dict:
@@ -21,6 +21,7 @@ class IDataProvider(ABC):
         
     def get_symbol_info(self, symbol:str)->dict:      
         ...
-    
+    def get_symbol_index(self,symbol:str)->int:
+        ...
      
      

@@ -73,8 +73,7 @@ class PositionSizer(IPositionSizing):
     def size_signal(self, signal_event: SignalEvent) -> None:
         #get the volume from the sizing selected
         volume = self.position_sizer.size_signal(
-                                                        signal_event=signal_event,
-                                                        data_provider=self.DATA_PROVIDER)
+                                    signal_event=signal_event)
         
                
         # we can check the volume

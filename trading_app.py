@@ -3,6 +3,7 @@ from queue import Queue
 import os
 import yaml
 from data_provider.data_provider import DataProvider
+# from data_provider.ports.data_provider_props import MT5DataProviderProps
 from data_provider.ports.data_provider_props import MT5DataProviderProps
 from notifications.notifications import NotificationService
 from notifications.properties.properties import TelegramNotificationProperties
@@ -20,7 +21,7 @@ from position_sizer.properties.position_sizer_properties import MinSizingProps,F
 from risk_manager.properties.risk_manager_properties import MaxLeverageFactorRiskProps
 from risk_manager.risk_manager import RiskManager
 
-from signal_generator.properties.signal_generator_properties import  PasantiasProps
+from signal_generator.properties.signal_generator_props import  PasantiasProps
 from trading_director.trading_director import TradingDirector
 from signal_generator.signal_generator import  SignalGenerator
 
@@ -56,6 +57,8 @@ if __name__=="__main__":
     symbols_data = [symbol["name"] for symbol in config_data["symbols"]]
     timeframes_data = [symbol["timeframe"] for symbol in config_data["symbols"]]
     
+    
+    
     if len(symbols_data) != len(symbols):
         print("Error: El número de símbolos de datos no coincide con el número de símbolos de trading")
         raise ValueError("El número de símbolos de datos no coincide con el número de símbolos de trading")
@@ -71,53 +74,51 @@ if __name__=="__main__":
     period_ahead = config["DMRI_config"]["period_ahead"]
     direction = config["DMRI_config"]["direction"]  
     
-    
+    if config_data["type"] == "mt5":    
+        data_provider_props = MT5DataProviderProps(
+            symbols=symbols_data,
+            timeframes=timeframes_data,
+            server=config_data["server"],
+            path=config_data["path"],
+            login=config_data["login"],
+            password=config_data["password"],
+            timeout=config_data["timeout"],
+            portable=config_data["portable"],
+        )
+    else:
+        raise ValueError("El tipo de plataforma de datos no es válido") 
+        
+    DATAPROVIDER = DataProvider (events_queue=events_queue, 
+                                 props=data_provider_props)
 
-    
-    portfolio_props = MT5PortfolioProps(
-                magic_number=magic_number)
-
-    PORTFOLIO = Portfolio(props=portfolio_props)
-    
-    platform_trading_props = MT5PlatformProps(server=config["platform"]["server"],
-                                     path=config["platform"]["path"],
-                                     login=config["platform"]["login"],
-                                     password=config["platform"]["password"],
-                                     timeout=config["platform"]["timeout"],
-                                     portable=config["platform"]["portable"],
-                                     symbols=symbols,
-                                     timeframes=timeframes)
-    
+    if config_trading["type"] == "mt5":
+        platform_trading_props = MT5PlatformProps(
+                server=config["platform"]["server"],
+                path=config["platform"]["path"],
+                login=config["platform"]["login"],
+                password=config["platform"]["password"],
+                timeout=config["platform"]["timeout"],
+                portable=config["platform"]["portable"],
+                symbols=symbols,
+                timeframes=timeframes)
+    else:
+        raise ValueError("El tipo de plataforma de trading no es válido") 
     
     
     PLATFORM_TRADING = TradingPlatform(platform_props=platform_trading_props,
-                               portfolio=PORTFOLIO,
                                event_queue=events_queue
                                )
-    
-    platform_data_props = MT5PlatformProps(server=config["platform_data"]["server"],
-                                     path=config["platform_data"]["path"],
-                                     login=config["platform_data"]["login"],
-                                     password=config["platform_data"]["password"],
-                                     timeout=config["platform_data"]["timeout"],
-                                     portable=config["platform_data"]["portable"],
-                                     symbols=symbols_data,
-                                     timeframes=timeframes_data)
-    
-    
-    
-    PLATFORM_DATA = TradingPlatform(platform_props=platform_data_props,
-                               portfolio=PORTFOLIO,
-                               event_queue=events_queue
-                               )
-    # PLATFORM_TRADING.connect()
-
-    #                              )
-    DATAPROVIDER = DataProvider (events_queue=events_queue, 
-                                 platform=PLATFORM_DATA)
         
 
- 
+    PORTFOLIO = Portfolio(platform=PLATFORM_TRADING,magic_number=magic_number)
+
+    # PLATFORM_TRADING.connect()
+
+    #        
+    
+        
+
+    
     
     ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
                                    portfolio=PORTFOLIO,
@@ -125,12 +126,15 @@ if __name__=="__main__":
     
 
     pasantias_props = PasantiasProps(
-                                    rule=rules,
-                                    output_metadata_path=output_metadata_path,
-                                    direction=direction,  #up or down
-                                    period_ahead=period_ahead,  #3 
-                                    sl_points=0,
-                                tp_points=0)
+        data_provider=DATAPROVIDER,
+        trading_platform=PLATFORM_TRADING,
+        rule=rules,
+        output_metadata_path=output_metadata_path,
+        direction=direction,  #up or down
+        period_ahead=period_ahead,  #3 
+        sl_points=0,
+        tp_points=0)
+    
     SIGNAL_GENERATOR = SignalGenerator(
         events_queue=events_queue,
         data_provider=DATAPROVIDER,
@@ -148,7 +152,6 @@ if __name__=="__main__":
                                    trading_platform=PLATFORM_TRADING)
 
     RISK_MANAGER = RiskManager(event_queue=events_queue,
-                               data_provider=DATAPROVIDER,
                                portfolio=PORTFOLIO,
                                risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5),
                                trading_platform=PLATFORM_TRADING)

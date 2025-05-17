@@ -7,5 +7,11 @@ class BaseDataProviderProps(BaseModel):
 
     
 class MT5DataProviderProps(BaseDataProviderProps):
-    symbols: list[str]
-    timeframe: str
+    server : str
+    path : str
+    login : int
+    password : str
+    timeout : int
+    portable : bool
+    symbols : list[str]
+    timeframes : list[str]

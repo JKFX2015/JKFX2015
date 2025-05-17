@@ -9,8 +9,7 @@ class MinSizePositionSizer(IPositionSizing):
         self.TRADING_PLATFORM = trading_platform
         
     def size_signal(self, 
-                    signal_event: SignalEvent ,
-                    data_provider :DataProvider)->float:
+                    signal_event: SignalEvent )->float:
         volume = self.TRADING_PLATFORM.get_min_volume(signal_event.symbol)
         if volume is not None:
             return volume

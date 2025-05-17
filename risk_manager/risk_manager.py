@@ -14,13 +14,11 @@ from trading_platform.ports.trading_platform_constants import *
 class RiskManager(IRiskManager):
     def __init__(self,
                  event_queue : Queue,
-                 data_provider : DataProvider,
                  portfolio : Portfolio,
                  risk_props: BaseRiskProps,
                  trading_platform:TradingPlatform):
         
         self.event_queue = event_queue
-        self.DATA_PROVIDER = data_provider
         self.PORTFOLIO = portfolio
         self.TRADING_PLATFORM = trading_platform
         self.risk_managment_method = self._get_risk_managment(risk_props)
@@ -64,7 +62,7 @@ class RiskManager(IRiskManager):
         traded_units = volume * symbol_info.trade_contract_size
         
         
-        value_traded_in_profit_ccy =  traded_units * self.DATA_PROVIDER.get_latest_tick(symbol).bid
+        value_traded_in_profit_ccy =  traded_units * self.TRADING_PLATFORM.get_latest_tick(symbol).bid
         
         account_ccy= self.TRADING_PLATFORM.get_account_info().currency
         
@@ -78,7 +76,7 @@ class RiskManager(IRiskManager):
         
         
     def _compute_current_value_of_postions_in_account_currency(self)->float:
-        current_positions=self.PORTFOLIO.get_strategy_open_positions()
+        current_positions=self.TRADING_PLATFORM.get_strategy_open_positions(magic_number=self.PORTFOLIO.magic)
         #let calculate open positions values
         total_value = 0
         for pos in current_positions:

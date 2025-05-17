@@ -4,6 +4,7 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
+
         
         
         
@@ -36,7 +37,7 @@
             "request": "launch",
             "program": "trading_app.py",
             "console": "integratedTerminal",
-            "args": "--config config/Bot2.yaml"
+            "args": "--config config/Bot3.yaml"
         },
     ]
 }

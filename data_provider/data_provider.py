@@ -3,35 +3,49 @@ import polars as pl
 
 
 from data_provider.ports.data_provider_interface import IDataProvider
-from data_provider.ports.data_provider_props import BaseDataProviderProps
+from data_provider.ports.data_provider_props import BaseDataProviderProps, MT5DataProviderProps
+from data_provider.providers.data_provider_mt5 import DataProviderMT5
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 
 
 class DataProvider(IDataProvider):
     def __init__(self,
-                 
-                 events_queue:queue.Queue,
-                 platform:ITradingPlatform):
+                 props: BaseDataProviderProps,  
+                 events_queue:queue.Queue):
 
         self.events_queue = events_queue
-        self.PLATFORM = platform
-        self.symbols = self.PLATFORM.platform_props.symbols
-        self.timeframes = self.PLATFORM.platform_props.timeframes
-
+        self.symbols = props.symbols
+        self.timeframes = props.timeframes
+        self.props = props
+        self.DATA_PROVIDER = self._get_data_provider()
         
+
+    def _get_data_provider(self)->IDataProvider:
+        if isinstance(self.props,MT5DataProviderProps):
+            return DataProviderMT5(self.events_queue,self.props)
+        else : 
+            raise Exception("ERROR :Data Provider, Data Provider unkown!!!!")
+       
+    
     def get_latest_closed_bar(self,symbol:str=None,timeframe:str=None)->pl.Series:
-        return self.PLATFORM .get_latest_closed_bar(symbol,timeframe)
+        return self.DATA_PROVIDER.get_latest_closed_bar(symbol,timeframe)
 
 
     def get_latest_closed_bars(self,symbol:str=None,num_bars:int=1,timeframe:str=None)->pl.DataFrame:
-        return self.PLATFORM .get_latest_closed_bars(symbol,timeframe=timeframe,  num_bars=  num_bars)
+        return self.DATA_PROVIDER.get_latest_closed_bars(symbol,timeframe=timeframe,  num_bars=  num_bars)
     
     def get_latest_tick(self, symbol:str=None)->dict:
-        return self.PLATFORM .get_latest_tick(symbol)
+        return self.DATA_PROVIDER.get_latest_tick(symbol)
 
     def check_for_new_data(self)->None:
-        return self.PLATFORM .check_for_new_data()
+        return self.DATA_PROVIDER.check_for_new_data()
     
     def get_symbol_info(self, symbol:str)->dict:
-        return self.PLATFORM .get_symbol_info(symbol)
+        return self.DATA_PROVIDER.get_symbol_info(symbol)
     
+    def get_symbol_index(self,symbol:str)->int:
+        if symbol in self.symbols:
+            return self.symbols.index(symbol)
+        else:
+            raise Exception(f"ERROR :Symbol {symbol} not found in the list of symbols")
+

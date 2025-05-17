@@ -17,12 +17,10 @@ class TradingPlatform(ITradingPlatform):
     
     def __init__(self,
                  platform_props : BaseTradingPlatformProps,
-                 portfolio : Portfolio,
                  event_queue:Queue):
         
         self.platform_props = platform_props
         self.event_queue = event_queue
-        self.PORTFOLIO = portfolio
         self.platform_type = self._get_platform_type(platform_props)
         
     def _get_platform_type(self,platform_props:BaseTradingPlatformProps)->str:
@@ -30,7 +28,6 @@ class TradingPlatform(ITradingPlatform):
         if isinstance(platform_props,MT5PlatformProps):
             return TradingPlatformMt5(
                                       platform_props , 
-                                      portfolio=self.PORTFOLIO,
                                       event_queue=self.event_queue)
         else:
             raise ValueError(f"Invalid platform type: {type(platform_props)}")
@@ -54,11 +51,13 @@ class TradingPlatform(ITradingPlatform):
     def get_latest_tick(self, symbol : str)->dict:
         return self.platform_type.get_latest_tick(symbol)
     
-    def execute_market_order(self, order_event : OrderEvent)->None:
-        self.platform_type.execute_market_order(order_event)
+    def execute_market_order(self, order_event : OrderEvent,
+                             magic_number:int)->None:
+        self.platform_type.execute_market_order(order_event,magic_number)
     
-    def send_pending_order(self, order_event : OrderEvent)->None:
-        self.platform_type.send_pending_order(order_event)
+    def send_pending_order(self, order_event : OrderEvent,
+                           magic_number:int)->None:
+        self.platform_type.send_pending_order(order_event,magic_number)
     
     def cancel_pending_order_by_ticket(self, ticket : int)->None:
         self.platform_type.cancel_pending_order_by_ticket(ticket)
@@ -66,11 +65,11 @@ class TradingPlatform(ITradingPlatform):
     def close_position_by_ticket(self,ticket:int )->None:
         self.platform_type.close_position_by_ticket(ticket)  
     
-    def close_strategy_long_position_by_symbol(self,symbol:str)->None:
-        self.platform_type.close_strategy_long_position_by_symbol(symbol)
+    def close_strategy_long_position_by_symbol(self,symbol:str,magic_number:int)->None:
+        self.platform_type.close_strategy_long_position_by_symbol(symbol,magic_number)
     
-    def close_strategy_short_position_by_symbol(self,symbol:str)->None:
-        self.platform_type.close_strategy_short_position_by_symbol(symbol)  
+    def close_strategy_short_position_by_symbol(self,symbol:str,magic_number:int)->None:
+        self.platform_type.close_strategy_short_position_by_symbol(symbol,magic_number)  
         
         
     def get_latest_closed_bar(self,symbol:str=None,timeframe:str='1min')->pl.Series:
@@ -88,3 +87,23 @@ class TradingPlatform(ITradingPlatform):
     def get_symbol_info(self, symbol:str)->SymbolInfo:
         return self.platform_type.get_symbol_info(symbol)
     
+    def get_open_positions(self)->tuple:
+    
+        return self.platform_type.get_open_positions()
+    
+    def get_strategy_open_positions(self ,magic_number:int)->tuple:
+        
+        return self.platform_type.get_strategy_open_positions(magic_number)
+    
+    def get_number_of_open_positions_by_symbol(self,symbol: str) -> dict[str,int]:
+        
+        return self.platform_type.get_number_of_open_positions_by_symbol(symbol)
+        
+        
+    def get_number_of_strategy_open_positions_by_symbol(self,symbol: str, magic_number: int)->dict[str,int]:
+        
+        return self.platform_type.get_number_of_strategy_open_positions_by_symbol(symbol, magic_number)
+    
+    def get_symbol_index(self,symbol:str)->int:
+        return self.platform_type.get_symbol_index(symbol)
+
