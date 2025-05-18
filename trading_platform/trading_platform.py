@@ -48,8 +48,8 @@ class TradingPlatform(ITradingPlatform):
     def get_orders(self,symbol:str="", strategy_code : str = "")->list[dict]:
         return self.platform_type.get_orders(symbol,strategy_code)
 
-    def get_latest_tick(self, symbol : str)->dict:
-        return self.platform_type.get_latest_tick(symbol)
+    # def get_latest_tick(self, symbol : str)->dict:
+    #     return self.platform_type.get_latest_tick(symbol)
     
     def execute_market_order(self, order_event : OrderEvent,
                              magic_number:int)->None:

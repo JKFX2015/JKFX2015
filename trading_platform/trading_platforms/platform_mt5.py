@@ -10,11 +10,14 @@ from trading_platform.ports.tick_info import TickInfo
 from events.events import DataEvent, ExecutionEvent, OrderEvent, SignalType
 from trading_platform.ports.account_info import AccountInfo
 from trading_platform.ports.symbol_info import SymbolInfo
+from trading_platform.ports.tick_info import TickInfo
 from trading_platform.ports.trading_platform_constants import *
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps
 from utils.utils import Utils
-
+import pandas as pd
+from datetime import datetime
+from typing import Dict
 
 class TradingPlatformMt5(ITradingPlatform):
     
@@ -280,6 +283,7 @@ class TradingPlatformMt5(ITradingPlatform):
             
         else : 
             print(f"{Utils.dateprint()} - There was an error in closing the the pending order {ticket} for {position.symbol}: {result.comment}")
+    
     def close_position_by_ticket(self, ticket:int)->None:
         
         position = mt5.positions_get(ticket=ticket)[0]
@@ -399,6 +403,131 @@ class TradingPlatformMt5(ITradingPlatform):
         
         # Colocar el execution event a la cola de eventos
         self.event_queue.put(execution_event)
+        
+    def _map_timeframe(self,timeframe:str)->int:
+        timeframe_mapping = {
+            '1min': TIMEFRAME_M1,
+            '2min': TIMEFRAME_M2,                        
+            '3min': TIMEFRAME_M3,                        
+            '4min': TIMEFRAME_M4,                        
+            '5min': TIMEFRAME_M5,                        
+            '6min': TIMEFRAME_M6,                        
+            '10min': TIMEFRAME_M10,                       
+            '12min': TIMEFRAME_M12,
+            '15min': TIMEFRAME_M15,
+            '20min': TIMEFRAME_M20,                       
+            '30min': TIMEFRAME_M30,                       
+            '1h': TIMEFRAME_H1,                          
+            '2h': TIMEFRAME_H2,                          
+            '3h': TIMEFRAME_H3,                          
+            '4h': TIMEFRAME_H4,                          
+            '6h': TIMEFRAME_H6,                          
+            '8h': TIMEFRAME_H8,                          
+            '12h': TIMEFRAME_H12,
+            '1d': TIMEFRAME_D1,                       
+            '1w': TIMEFRAME_W1,                       
+            '1M': TIMEFRAME_MN1,                       
+            }   
+        
+        if not (tf := timeframe_mapping.get(timeframe))==None:
+            return tf 
+        else:
+            raise Exception("Timeframe not valid")
+        
+    def get_latest_closed_bar(self,symbol: str,timeframe : str)->pd.Series:
+        """Return last candle data from trading platform.
+
+        Args:
+            symbol (str): symbol used in trading platform
+            timeframe (str): time from dictionary
+                                   
+        Returns:
+            _type_: DataFrame with the last candle closed 
+        """
+        
+        tf=self._map_timeframe(timeframe)
+        from_pos = 1 #last candle closed ; 0 last candle in formation
+        count = 1
+        
+        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
+        try : 
+            if bars is None:
+                print(f"The symbol {symbol} doesn't have data" )
+                return pd.Series()
+            bars = pd.DataFrame(bars)
+            #Convert time column to datetime
+            bars['time']=pd.to_datetime(bars['time'],unit='s')
+            bars.set_index('time',inplace=True)
+            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
+            bars = bars[['open','high','low','close','tickvol','vol','spread']]
+        
+        
+        except Exception as e:
+            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
+        else: 
+            if bars.empty :
+                #If dataframe is empty
+                return pd.Series()
+            else:
+                return bars.iloc[-1]
+            
+    def get_lastest_close_bars(self,symbol:'str',timeframe:'str',num_bars:int=1)->pd.DataFrame:
+        """Return last N candles data from mt5.
+
+        Args:
+            symbol (str): symbol used in mt5
+            timeframe (str): time from dictionary
+                    '1min': mt5.TIMEFRAME_M1,
+                    '2min': mt5.TIMEFRAME_M2,                        
+                    '3min': mt5.TIMEFRAME_M3,                        
+                    '4min': mt5.TIMEFRAME_M4,                        
+                    '5min': mt5.TIMEFRAME_M5,                        
+                    '6min': mt5.TIMEFRAME_M6,                        
+                    '10min': mt5.TIMEFRAME_M10,                       
+                    '12min': mt5.TIMEFRAME_M12,
+                    '15min': mt5.TIMEFRAME_M15,
+                    '20min': mt5.TIMEFRAME_M20,                       
+                    '30min': mt5.TIMEFRAME_M30,                       
+                    '1h': mt5.TIMEFRAME_H1,                          
+                    '2h': mt5.TIMEFRAME_H2,                          
+                    '3h': mt5.TIMEFRAME_H3,                          
+                    '4h': mt5.TIMEFRAME_H4,                          
+                    '6h': mt5.TIMEFRAME_H6,                          
+                    '8h': mt5.TIMEFRAME_H8,                          
+                    '12h': mt5.TIMEFRAME_H12,
+                    '1d': mt5.TIMEFRAME_D1,                       
+                    '1w': mt5.TIMEFRAME_W1,                       
+                    '1M': mt5.TIMEFRAME_MN1,                       
+        Returns:
+            _type_: DataFrame with the last candle closed  
+        """
+        tf=self._map_timeframe(timeframe)
+        
+        from_pos = 1 #last candle closed ; 0 last candle in formation
+        count = num_bars if num_bars>0 else 1
+        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
+        try : 
+            if bars is None:
+                "if doen't have data return a dataframe empty"
+                print(f"The symbol {symbol} doesn't have data" )
+                return pd.DataFrae()
+            
+            bars = pd.DataFrame(bars)
+            #Convert time column to datetime
+            bars['time']=pd.to_datetime(bars['time'],unit='s')
+            bars.set_index('time',inplace=True)
+            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
+            bars = bars[['open','high','low','close','tickvol','vol','spread']]
+
+        
+        except Exception as e:
+            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
+        else: 
+            if bars.empty :
+                #If dataframe is empty
+                return pd.DataFrame()
+            else:
+                return bars
     
     def get_latest_closed_bar(self,symbol: str,timeframe:str='1min')->pd.Series:
         """Return last candle data from mt5.
