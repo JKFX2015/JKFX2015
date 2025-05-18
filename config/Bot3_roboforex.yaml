@@ -1,0 +1,41 @@
+platform_data:
+    name: mt5_roboforex
+    type: mt5
+    path: C:/Program Files/MetaTrader 5/terminal64.exe
+    login: 68231096
+    password: Test2025$
+    server: RoboForex-Pro
+    timeout: 10000
+    portable: false
+    
+    symbols:
+      - name: BTCUSD
+        timeframe: 1min
+
+platform:
+    name: mt5_roboforex
+    type: mt5
+    path: C:/Program Files/MetaTrader 5/terminal64.exe
+    login: 68231096
+    password: Test2025$
+    server: RoboForex-Pro
+    timeout: 10000
+    portable: false
+
+    symbols:
+      - name: EURUSD
+        timeframe: 1min
+       
+magic_number: 99988
+
+timeframe: 1min
+DMRI_config:
+  output_metadata_path: "DMRI_files/_metadata.json"
+  period_ahead: 2
+  direction: "up"
+  rules:
+    - name: rule1
+      description: "Rule 1"
+      # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
+    
