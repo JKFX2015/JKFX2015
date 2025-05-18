@@ -101,6 +101,15 @@ if __name__=="__main__":
                 portable=config["platform"]["portable"],
                 symbols=symbols,
                 timeframes=timeframes)
+    elif config_trading["type"] == "nt8":
+        platform_trading_props = NT8PlatformProps(
+            path=config["platform"]["path"],
+            host=config["platform"]["host"],
+            port=config["platform"]["port"],
+            account=config["platform"]["account"],
+            timeout=config["platform"]["timeout"],
+            symbols=symbols,
+            timeframes=timeframes)
     else:
         raise ValueError("El tipo de plataforma de trading no es válido") 
     
@@ -112,9 +121,6 @@ if __name__=="__main__":
 
     PORTFOLIO = Portfolio(platform=PLATFORM_TRADING,magic_number=magic_number)
 
-    # PLATFORM_TRADING.connect()
-
-    #        
     
         
 

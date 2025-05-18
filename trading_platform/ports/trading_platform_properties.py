@@ -19,4 +19,11 @@ class MT5PlatformProps(BaseTradingPlatformProps):
     symbols : list[str]
     timeframes : list[str]
 
-    
+class NT8PlatformProps(BaseTradingPlatformProps):
+    host : str
+    port : int
+    path : str
+    account : str
+    timeout : int
+    symbols : list[str]
+    timeframes : list[str]
