@@ -23,7 +23,9 @@ class NT8PlatformProps(BaseTradingPlatformProps):
     host : str
     port : int
     path : str
-    account : str
+    working_path : str
+    account_id : str
     timeout : int
     symbols : list[str]
     timeframes : list[str]
+    symbol_ids : list[int]

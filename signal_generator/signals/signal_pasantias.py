@@ -76,9 +76,9 @@ class SignalPasantias(ISignalGenerator):
         open_positions = self.TRADING_PLATFORM.get_number_of_strategy_open_positions_by_symbol(symbol=symbol_trading, magic_number=portfolio.magic)
                 
         #we'll detect a buy signal
-        points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_data).point
+        points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_trading).point
         signal  =""
-        
+
         if open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
             if open_positions['SHORT'] >0:
                 #signal buy emited but we have a sell order.
@@ -122,7 +122,8 @@ class SignalPasantias(ISignalGenerator):
             self.period_from_shutter +=1
         # else: 
             # signal  =""
-
+        elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.on_position==0:
+            self.on_position = 1
         if signal != "" :
             
             signal_event = SignalEvent(

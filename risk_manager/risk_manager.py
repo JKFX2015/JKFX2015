@@ -6,6 +6,7 @@ from portfolio.portfolio import Portfolio
 from risk_manager.properties.risk_manager_properties import BaseRiskProps, MaxLeverageFactorRiskProps
 from risk_manager.risk_managers.max_leverage_factor_risk_manager import MaxLeverageFactorRiskManager
 
+from trading_platform.ports.trading_platform_properties import MT5PlatformProps, NT8PlatformProps
 from trading_platform.trading_platform import TradingPlatform
 from .interfaces.risk_manager_interface import IRiskManager
 from utils.utils import Utils
@@ -65,10 +66,14 @@ class RiskManager(IRiskManager):
         value_traded_in_profit_ccy =  traded_units * self.TRADING_PLATFORM.get_latest_tick(symbol).bid
         
         account_ccy= self.TRADING_PLATFORM.get_account_info().currency
-        
+        if isinstance(self.TRADING_PLATFORM.platform_props,MT5PlatformProps):
+            type_platform = "mt5"
+        elif isinstance(self.TRADING_PLATFORM.platform_props,NT8PlatformProps):
+            type_platform = "nt8"
         value_traded_in_acc_ccy = Utils.convert_currency_amount_to_another_currency(value_traded_in_profit_ccy,
                                                                                     symbol_info.currency_profit,
-                                                                                    account_ccy)
+                                                                                    account_ccy,
+                                                                                    platform_type=type_platform)
         if position_type==ORDER_TYPE_SELL:
             return -value_traded_in_acc_ccy    
         else:

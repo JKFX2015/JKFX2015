@@ -1,16 +1,19 @@
 platform_data:
-    name: mt5_roboforex
+    name: mt5_dukas
     type: mt5
-    path: C:/Program Files/MetaTrader 5/terminal64.exe
-    login: 68231096
-    password: Test2025$
-    server: RoboForex-Pro
+    path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
+    login: 1707505160
+    password: RE~$w4g.
+    server: Dukascopy-demo-mt5-1
     timeout: 10000
     portable: false
     
     symbols:
       - name: BTCUSD
         timeframe: 1min
+        
+      # - name: ETHUSD
+        # timeframe: 1min
 
 platform:
     name: nt8_roboforex
@@ -18,23 +21,28 @@ platform:
     host: 127.0.0.1
     port: 36973
     path: "C:/Program Files/NinjaTrader 8/bin"
-    account: DEMO4756472
+    working_path: d:/Documents/NinjaTrader 8
+    account_id: DEMO4756472
+    # DEMO4756472
     timeout: 10000
 
     symbols:
-      - name: BTCUSD
+      - name : MNQ Jun25
+        id : 699839150767299 
         timeframe: 1min
-       
-magic_number: 99988
+      # - name: ETHUSD
+        # timeframe: 1min
+        # points: 0.000001
+magic_number: 99946
 
 timeframe: 1min
 DMRI_config:
   output_metadata_path: "DMRI_files/_metadata.json"
   period_ahead: 2
-  direction: "up"
+  direction: "down"
   rules:
     - name: rule1
       description: "Rule 1"
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
-      condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
+      condition: "(ratio_HL >= 1.00033) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00033)"
     

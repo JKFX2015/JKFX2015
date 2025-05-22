@@ -9,7 +9,8 @@ from trading_platform.ports.symbol_info import SymbolInfo
 from trading_platform.ports.tick_info import TickInfo
 from trading_platform.trading_platforms.platform_mt5 import TradingPlatformMt5
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
-from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps, MT5PlatformProps
+from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps, MT5PlatformProps, NT8PlatformProps
+from trading_platform.trading_platforms.platform_nt8 import TradingPlatformNT8
 
 
 class TradingPlatform(ITradingPlatform):
@@ -27,6 +28,10 @@ class TradingPlatform(ITradingPlatform):
         
         if isinstance(platform_props,MT5PlatformProps):
             return TradingPlatformMt5(
+                                      platform_props , 
+                                      event_queue=self.event_queue)
+        elif isinstance(platform_props,NT8PlatformProps):
+            return TradingPlatformNT8(
                                       platform_props , 
                                       event_queue=self.event_queue)
         else:

@@ -44,3 +44,7 @@ TIMEFRAME_H12                       = 12 | 0x4000
 TIMEFRAME_D1                        = 24 | 0x4000
 TIMEFRAME_W1                        = 1  | 0x8000
 TIMEFRAME_MN1                       = 1  | 0xC000
+
+NT8_ORDER_FILLED                    = 0
+
+

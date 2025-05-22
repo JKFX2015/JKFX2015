@@ -2,9 +2,13 @@ from datetime import datetime
 import time
 from queue import Queue
 import pandas as pd
-import MetaTrader5 as mt5
 import os
 from dotenv import load_dotenv,find_dotenv
+import clr
+import sys
+import time
+import sqlite3
+
 
 from trading_platform.ports.tick_info import TickInfo
 from events.events import DataEvent, ExecutionEvent, OrderEvent, SignalType
@@ -14,12 +18,13 @@ from trading_platform.ports.tick_info import TickInfo
 from trading_platform.ports.trading_platform_constants import *
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 from trading_platform.ports.trading_platform_properties import BaseTradingPlatformProps
+from trading_platform.ports.trading_position_info import TradePosition
 from utils.utils import Utils
 import pandas as pd
 from datetime import datetime
 from typing import Dict
 
-class TradingPlatformMt5(ITradingPlatform):
+class TradingPlatformNT8(ITradingPlatform):
     
     def __init__(self,
                  platform_props:BaseTradingPlatformProps,
@@ -27,51 +32,39 @@ class TradingPlatformMt5(ITradingPlatform):
         
         self.event_queue = event_queue
         self.platform_props = platform_props
+        self.working_path = self.platform_props.working_path
+        self.path = self.platform_props.path
         self.timeframes = self.platform_props.timeframes
         self.symbols = self.platform_props.symbols
+        self.symbol_ids = self.platform_props.symbol_ids
+        self.account_id = self.platform_props.account_id
         #Buscamos el archivo .env y cargamos los valores
+
         
-        # load_dotenv(find_dotenv())
-        # platform initialization
         self._initialize_platform()
         #Account info
         self._print_account_info()
-        self._live_account_warning()
-        self._check_algo_trading_enable()
         #Añadimos simbolos al market watch
         self._add_symbols_to_marketwatch(self.symbols)
         #dictionary to save the last datetime from the last candle for every symbol.
         self.last_bar_datetime : Dict [str,datetime] = {symbol:datetime.min for symbol in self.symbols}
         
+    def _ticks_to_datetime(self,ticks:int)->datetime:
+        # Fecha base de .NET
+        net_epoch = datetime.datetime(1, 1, 1)
+        # Cada tick es 100 nanosegundos
+        seconds = ticks / 10_000_000
+        # Sumar los segundos a la fecha base
+        return net_epoch + datetime.timedelta(seconds=seconds)
+    
+    
     def _map_timeframe(self,timeframe:str)->int:
-        timeframe_mapping = {
-            '1min': mt5.TIMEFRAME_M1,
-            '2min': mt5.TIMEFRAME_M2,                        
-            '3min': mt5.TIMEFRAME_M3,                        
-            '4min': mt5.TIMEFRAME_M4,                        
-            '5min': mt5.TIMEFRAME_M5,                        
-            '6min': mt5.TIMEFRAME_M6,                        
-            '10min': mt5.TIMEFRAME_M10,                       
-            '12min': mt5.TIMEFRAME_M12,
-            '15min': mt5.TIMEFRAME_M15,
-            '20min': mt5.TIMEFRAME_M20,                       
-            '30min': mt5.TIMEFRAME_M30,                       
-            '1h': mt5.TIMEFRAME_H1,                          
-            '2h': mt5.TIMEFRAME_H2,                          
-            '3h': mt5.TIMEFRAME_H3,                          
-            '4h': mt5.TIMEFRAME_H4,                          
-            '6h': mt5.TIMEFRAME_H6,                          
-            '8h': mt5.TIMEFRAME_H8,                          
-            '12h': mt5.TIMEFRAME_H12,
-            '1d': mt5.TIMEFRAME_D1,                       
-            '1w': mt5.TIMEFRAME_W1,                       
-            '1M': mt5.TIMEFRAME_MN1,                       
-            }   
-        
-        if (tf:=timeframe_mapping.get(timeframe))!=None:
-            return tf 
-        else:
-            raise Exception("Timeframe not valid")   
+        ...
+                
+        # if (tf:=timeframe_mapping.get(timeframe))!=None:
+        #     return tf 
+        # else:
+        #     raise Exception("Timeframe not valid")   
          
     def _initialize_platform(self)->None:
         """
@@ -84,87 +77,63 @@ class TradingPlatformMt5(ITradingPlatform):
                 None
             
         """
+        ninjatrader_path = self.platform_props.path
+        sys.path.append(ninjatrader_path)
+        clr.AddReference("NinjaTrader.Client")
+        clr.AddReference("System.Core")
+        from NinjaTrader.Client import Client
+        from System import TimeSpan
+        
         print("*"*50)
-        if mt5.initialize(
-            path = self.platform_props.path ,                     
-            login = self.platform_props.login  ,              
-            password=self.platform_props.password,
-            server=self.platform_props.server,          
-            timeout=self.platform_props.timeout,          
-            portable=self.platform_props.portable):
-            
-            print("La plataforma se ha lanzado con éxito!!!!")
-        else:
-            raise Exception(f"Ha ocurrido un error al lanzar una plataforma MT5: {mt5.last_error()}") 
-    
-    
-    def _live_account_warning(self)->None:
-        # Check if the account type is live
-        account_info= mt5.account_info()
-        if account_info.trade_mode == mt5.ACCOUNT_TRADE_MODE_REAL:
-            print('Es cuenta real')
-            msg = "*"*50 +"\n"
-            msg +="ALERTA !!!! cuenta de tipo REAL detectada, \n" \
-                    "Capital en riesgo ¿Desea continuar? (Y/N) \n"
-            msg_result = input(msg)
-            
-            if (msg_result.lower()!='y') :
-                mt5.shutdown()
-                raise Exception(f"Usuario a desidido detener el probrama")
+        client = Client()
+        # Intentar conectar y explorar la API
+        try:
+            # client.SetUp(host, port)
+            # Verificar si NinjaTrader está en ejecución
+            if hasattr(client, "Connected") and client.Connected:
+                print("Ya estás conectado a NinjaTrader")
+                self.client = client
             else:
-                print('Arranca')
-            
-        elif  account_info.trade_mode == mt5.ACCOUNT_TRADE_MODE_DEMO:
-            print("*"*50)
-            print('Es cuenta DEMO')
-        else :
-            print("*"*100)
-            print('Es cuenta contest')
-            
-            
-    def _check_algo_trading_enable(self)->None:
-        """
-            check if the algotrading is enabled on the platform
-        """
-        
-        if not mt5.terminal_info().trade_allowed:
-            mt5.shutdown()
-            
-            raise Exception(f"El trading algoritmico está desactivado, por favor activalo manualmente")
-        
+                print("Intentando conectar a NinjaTrader...")
+        # client.TearDown()
+        except Exception as e:
+            print(f"Error: {str(e)}")
+            self.client = None
+   
     def _add_symbols_to_marketwatch(self,symbols:list)->None:
-        #1º comprobamos si el simbolo está visible en el marketwatch
-        #Si no lo está lo añadimos.
-        
-        for symbol in symbols:
-            if mt5.symbol_info(symbol) is None:
-                print(f"No se ha podido añadir el symbol {symbol} al Marketwatch")
-                continue
-            
-            if not mt5.symbol_info(symbol).visible:
-                if not mt5.symbol_select(symbol, True):
-                    print(f"No se ha podido añadir el symbol {symbol} al Marketwatch: {mt5.last_error()}")
-                else:
-                    print(f"El símbolo {symbol} se ha añadido con éxito al Marketwatch!" )
-                    
-            else :
-                print(f"El símbolo {symbol} ya estaba en el Marketwatch")
-                
+        try:
+            if self.client is not None:
+                print(f"Adding symbols to marketwatch: {symbols}")
+                for symbol in symbols:
+                    print(f"Subscribing to {symbol}")
+                    self.client.UnsubscribeMarketData(symbol)
+                    if self.client.SubscribeMarketData(symbol)==0 and self.get_symbol_info(symbol).ask >0:
+                        print(f"Suscripto a {symbol}")
+                    else:
+                        raise Exception(f"Error al suscribirse a {symbol}")
+                    time.sleep(0.2)
+            else:
+                print("No se ha podido conectar a la plataforma")
+        except Exception as e:
+            raise Exception(f"Error al añadir los símbolos al marketwatch: {e}")
+       
+           
     def _print_account_info(self)->None:
         """Recupera un objeto de tipo account info
             return dictionary
         """
-        account_info=mt5.account_info()._asdict()
         print("*"*50)
-        print(f"Account ID: {account_info['login']}")
-        print(f"Name of trader: {account_info['name']}")
-        print(f"Broker: {account_info['company']}")
-        print(f"Server: {account_info['server']}")
-        print(f"Leverage: {account_info['leverage']}")
-        print(f"Currency: {account_info['currency']}")
-        print(f"Balance: {account_info['balance']}")
+        if self.client is not None:
+            print(f"Account ID: {self.platform_props.account_id}")
+            print(f"Buying Power: {self.client.BuyingPower(self.platform_props.account_id)}")
+            print(f"CashValue: {self.client.CashValue(self.platform_props.account_id)}")
+            print(f"RealizedPnL: {self.client.RealizedPnL(self.platform_props.account_id)}")
+            # print(f"Orders: {self.client.Orders(self.platform_props.account_id)}")
+            
+        else:
+            print("No se ha podido conectar a la plataforma")
         print("*"*50)   
-        
+
     def connect(self)->bool:
         ...
     
@@ -172,17 +141,21 @@ class TradingPlatformMt5(ITradingPlatform):
         ...
     
     def get_account_info(self)->AccountInfo:
-        account_info_dict = mt5.account_info()._asdict()
+        # conn = self._get_connection()
+        # cursor = conn.cursor()
+        # cursor.execute(f'SELECT * FROM Accounts where Name ="{self.platform_props.account_id}"')
+        # account_info_sql = cursor.fetchone()
+        # conn.close()
         account_info = AccountInfo()
-        account_info.set_values(account_info_dict)
+        initial_cash = self.client.CashValue(self.platform_props.account_id)
+        account_info.balance = initial_cash
+        account_info.currency = "USD"
+        account_info.equity = initial_cash 
         
         return account_info
-
-    
     
     def get_orders(self,symbol:str="",strategy_code:str="")->list[dict]:
-        ...     
-        
+        raise Exception("Not implemented")
     
     
     def execute_market_order(self
@@ -191,196 +164,301 @@ class TradingPlatformMt5(ITradingPlatform):
         
         if order_event.signal =='BUY':
             # type order Buy
-            order_type = ORDER_TYPE_BUY    
+            order_type = 'BUY'    
         elif order_event.signal =="SELL":
             # type order Sell
-            order_type = ORDER_TYPE_SELL    
+            order_type = 'SELL'
         else: 
             raise  Exception(f"{Utils.dateprint()} - Error ORDER EXEC: the signal {order_event.signal} is not valid")
         
-        
-        market_order_request = {
-            "action": TRADE_ACTION_DEAL,
-            "symbol": order_event.symbol,
-            "volume": order_event.volume,
-            "sl": order_event.sl, #mt5.symbol_info_tick(symbol).ask-100*point,
-            "tp": order_event.tp, #mt5.symbol_info_tick(symbol).ask+100*point,
-            "type": order_type,
-            "price": order_event.target_price ,#mt5.symbol_info(order_event.symbol).ask if order_type != mt5.ORDER_TYPE_SELL else mt5.symbol_info(order_event.symbol).bid,
-            "deviation": 0,
-            "magic": magic_number,
-            "comment": "FWK Market Order",
-            "type_time": mt5.ORDER_TIME_GTC,
-            # "type_filling": mt5.ORDER_FILLING_FOK,
-            "type_filling": mt5.ORDER_FILLING_IOC,
-        }
-        
-        #send trade request to be executed
-        result = mt5.order_send(market_order_request)
-        
+        self.client.Command(
+            "PLACE",
+            self.account_id,
+            order_event.symbol,
+            order_type,
+            int(order_event.volume),
+            "MARKET", #orderType
+            order_event.tp,  #limitPrice
+            order_event.sl,  #stopPrice
+            "GTC", #GTC ,DAY timeInForce
+            "",  #OCO
+            "", #order_id
+            "", #strategy
+            "" #strategy_id
+        )
+        time.sleep(1)
+        new_order_id = self.client.Orders(self.account_id).split("|")[-1]
         #Check the result of the order
-        if self._check_execution_status(result):
+        if self._check_execution_status(new_order_id,order_event.volume):
             #Generate the execution event and let's added to queue
-            print(f"{Utils.dateprint()} - Market order {order_event.signal} for {order_event.symbol} with volumne {order_event.volume}: {result.comment}")
-            self._create_and_put_execution_event(result)
+            print(f"{Utils.dateprint()} - Market order {order_event.signal} for {order_event.symbol} with volumne {order_event.volume} order id {new_order_id}  ")
+            self._create_and_put_execution_event(new_order_id,order_event.volume)
             
-        else : 
-            print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
-            
+        # else : 
+            # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
+        
+            # magic_number = "99944"
+            sql_query1 = f"UPDATE Orders SET Name='{magic_number}' WHERE OrderId='{new_order_id}'"
+            # sql_query2 = f"UPDATE Executions SET Name='{magic_number}' WHERE OrderId='{new_order_id}'"
+
+            try:
+                conn = self._get_connection()
+                cursor = conn.cursor()
+                print(f"{Utils.dateprint()} - Ejecutando: {sql_query1}")
+                cursor.execute(sql_query1)
+                print(f"{Utils.dateprint()} - Filas modificadas en Orders: {cursor.rowcount}")
+                conn.commit()
+                print(f"{Utils.dateprint()} - Order updated successfully")
+                
+            except Exception as exp:
+                print(f"{Utils.dateprint()} - Error updating the order name {exp} \n {sql_query1}")
+                print(f"{Utils.dateprint()} - Revisa que el antivirus no este bloqueando la conexión a la base de datos")
+                
+            finally:
+                conn.close()
+        else:
+            print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}")
+
     def send_pending_order(self,order_event : OrderEvent,
                            magic_number:int=None)->None:
         
-        
-        #check if it's STOP or LIMIT
-        if order_event.target_order == "STOP":
-            order_type = mt5.ORDER_TYPE_BUY_STOP if order_event.signal == 'BUY' else mt5.ORDER_TYPE_SELL_STOP
-        
-        elif order_event.target_order=="LIMIT":
-            order_type = mt5.ORDER_TYPE_BUY_LIMIT if order_event.signal == 'BUY' else mt5.ORDER_TYPE_SELL_LIMIT
-        else: 
-            raise  Exception(f"{Utils.dateprint()} - Error ORDER EXEC: the signal {order_event.target_order} is not valid ")
-        
-        
-        pending_order_request = {
-            "action": mt5.TRADE_ACTION_PENDING,
-            "symbol": order_event.symbol,
-            "volume": order_event.volume,
-            "sl": order_event.sl, #mt5.symbol_info_tick(symbol).ask-100*point,
-            "tp": order_event.tp, #mt5.symbol_info_tick(symbol).ask+100*point,
-            "type": order_type,
-            "price": order_event.target_price,
-            "deviation": 0,
-            "magic": magic_number,
-            "comment": "FWK Market Order",
-            "type_time": mt5.ORDER_TIME_GTC,
-            # "type_filling": mt5.ORDER_FILLING_FOK,
-            "type_filling": mt5.ORDER_FILLING_IOC,    
-        }
-        
-        # "put order pending"
-        result = mt5.order_send(pending_order_request)
-        
-    def cancel_pending_order_by_ticket(self,ticket:int) ->None:
-        #Let's get the order
-        order  = mt5.orders_get(ticket=ticket)[0]
-        if order is None:
-            print(f"{Utils.dateprint()} - Error, Error ORDER EXEC: There is not order with the ticket {ticket}")
-            return
-        #Create trade_request to cancel pending order
-        cancel_request  = {
-            'action' : mt5.TRADE_ACTION_REMOVE,
-            'order' : order.ticket,
-            'symbol' : order.symbol
-        }
-        
-        result  = mt5.order_send(cancel_request)
-        
-        #Check the result of the order
-        if self._check_execution_status(result):
-            #Generate the execution event and let's added to queue
-            print(f"{Utils.dateprint()} - Pending order with ticket {ticket} for {position.symbol} with volumne {position.volume} was closed successfully")
-            self._create_and_put_execution_event(result)
+        raise Exception("Not implemented")
+       
+
             
-        else : 
-            print(f"{Utils.dateprint()} - There was an error in closing the the pending order {ticket} for {position.symbol}: {result.comment}")
+    def cancel_pending_order_by_ticket(self,ticket:int) ->None:
+        raise Exception("Not implemented")
+        
     
     def close_position_by_ticket(self, ticket:int)->None:
         
-        position = mt5.positions_get(ticket=ticket)[0]
-        if position is None :
-            print(f"{Utils.dateprint()} - Error, Error ORDER EXEC: There is not position with the ticket {ticket}")
-            return
-        close_request = {
-                'action': mt5.TRADE_ACTION_DEAL,
-                'position' : position.ticket,
-                'symbol' : position.symbol,
-                'volume':position.volume,
-                'price': mt5.symbol_info(position.symbol).ask if position.type == mt5.ORDER_TYPE_SELL else mt5.symbol_info(position.symbol).bid,
-                'type' : mt5.ORDER_TYPE_BUY if position.type == mt5.ORDER_TYPE_SELL else mt5.ORDER_TYPE_SELL,
-                # 'type_filling' : mt5.ORDER_FILLING_FOK,
-                'type_filling' : mt5.ORDER_FILLING_IOC,
-            }
-        result = mt5.order_send(close_request)
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        sql_query = f'SELECT OrderAction,Quantity,instrument FROM orders WHERE orderid= {ticket}'
+        cursor.execute(sql_query)   
+        order_info = cursor.fetchone()
+        conn.close()
+        if order_info is not None:
+            if order_info[0] == 0 or order_info[0] == 1:
+                order_type = 'SELL'
+            else:
+                
+                order_type = 'BUY'
+            symbol = [name for name in self.symbols if self.symbol_ids[self.symbols.index(name)] == order_info[2]][0]
+            volume = order_info[1]
+            self.client.Command(
+                "CLOSEPOSITION",
+                self.account_id,
+                symbol,
+                order_type,
+                volume,
+                "LIMIT", #orderType
+                0.0,  #limitPrice
+                0.0,  #stopPrice
+                "GTC", #GTC ,DAY timeInForce
+                "",  #OCO
+                "", #order_id
+                "", #strategy
+                "" #strategy_id
+            )
             
-        #Check the result of the order
-        if self._check_execution_status(result):
-            #Generate the execution event and let's added to queue
-            print(f"{Utils.dateprint()} - Position with ticket {ticket} for {position.symbol} with volumne {position.volume} was closed successfully")
-            self._create_and_put_execution_event(result)
+            print(f'{Utils.dateprint()} - Close position by ticket {ticket} -- review plaform!!!!')
+            time.sleep(1)
+            new_order_id = self.client.Orders(self.account_id).split("|")[-1]
+            #Check the result of the order
+            if self._check_execution_status(new_order_id,order_info[1]):
+                #Generate the execution event and let's added to queue
+                print(f"{Utils.dateprint()} - Market order {order_type} for {symbol} with volumne {volume} order id {new_order_id}  ")
+                self._create_and_put_execution_event(new_order_id,order_info[1])
             
-        else : 
-            print(f"{Utils.dateprint()} - There was an error in closing the the position {ticket} for {position.symbol }: {result.comment}")
+            # else : 
+                # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
             
+                
+                sql_query1 = f'UPDATE orders SET Name={self.platform_props.magic_number} WHERE  OrderId={new_order_id}'
+                try:
+                    conn = self._get_connection()
+                    cursor = conn.cursor()
+                    cursor.execute(sql_query1)
+                    conn.commit()
+                except Exception as exp:
+                    print(f"{Utils.dateprint()} - Error updating the order name {exp}")
+                    print(f"{Utils.dateprint()} - Revisa que el antivirus no este bloqueando la conexión a la base de datos")
+                    
+                finally:
+                    conn.close()
+            else:
+                print(f"{Utils.dateprint()} - There was an error in completing the market order {order_type} for {symbol}")
+          
+        else:
+            raise Exception(f"{Utils.dateprint()} - Error ORDER EXEC: the order action is not valid")
+        
+
             
     def close_strategy_long_position_by_symbol(self,symbol: str, magic_number:int=None)->None:
+       
+        position = self.get_number_of_strategy_open_positions_by_symbol(symbol,magic_number)
         
-        #Get all positions opens in our strategy
-        positions = self.get_strategy_open_positions(magic_number)
-        for position in positions:
-            if position.symbol == symbol and position.type==ORDER_TYPE_BUY:
-                self.close_position_by_ticket(position.ticket)
-    def close_strategy_short_position_by_symbol(self,symbol: str, magic_number:int=None)->None:
         
-        #Get all positions opens in our strategy
-        positions = self.get_strategy_open_positions(magic_number)
-        for position in positions:
-            if position.symbol == symbol and position.type==mt5.ORDER_TYPE_SELL:
-                self.close_position_by_ticket(position.ticket)    
+        # conn.close()
+        if position is not None:
+            volume = position['LONG']
+            if volume > 0:
+                self.client.Command(
+                    "CLOSEPOSITION",
+                    self.account_id,
+                    symbol,
+                    "SELL",
+                    volume,
+                    "MARKET", #orderType
+                    0,  #limitPrice
+                    0,  #stopPrice
+                    "GTC", #GTC ,DAY timeInForce
+                    "",  #OCO
+                    "", #order_id
+                    "", #strategy
+                    "" #strategy_id
+                )
+                time.sleep(1)
+                new_order_id = self.client.Orders(self.account_id).split("|")[-1]
+                #Check the result of the order
+                if self._check_execution_status(new_order_id,volume):
+                    #Generate the execution event and let's added to queue
+                    print(f"{Utils.dateprint()} - Market order SELL for {symbol} with volumne {volume} order id {new_order_id}  ")
+                    self._create_and_put_execution_event(new_order_id,volume)
+                    
+                # else : 
+                    # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
                 
+                    
+                    sql_query1 = f'UPDATE Orders SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    # sql_query2 = f'UPDATE Executions SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    
+                    
+                    try:
+                        conn = self._get_connection()
+                        cursor = conn.cursor()
+                        cursor.execute(sql_query1)
+                        # time.sleep(0.1)
+                        # cursor.execute(sql_query2)
+                        conn.commit()
+                    except Exception as exp:
+                        print(f"{Utils.dateprint()} - Error updating the order name {exp}")
+                        print(f"{Utils.dateprint()} - Revisa que el antivirus no este bloqueando la conexión a la base de datos")
+                        
+                    finally:
+                        conn.close()
+                else:
+                    print(f"{Utils.dateprint()} - There was an error in completing the market order SELL for {symbol}")
+
+            
+        else:
+            print(f'{Utils.dateprint()} - No se encontró una posición abierta para el símbolo {symbol} y el número de estrategia {magic_number}')
+            
+        
+    def close_strategy_short_position_by_symbol(self,symbol: str, magic_number:int=None)->None:
+        position = self.get_number_of_strategy_open_positions_by_symbol(symbol,magic_number)
+        
+        
+        # conn.close()
+        if position is not None:
+            volume = position['SHORT']
+            if volume > 0:
+                self.client.Command(
+                    "CLOSEPOSITION",
+                    self.account_id,
+                    symbol,
+                    "BUY",
+                    volume,
+                    "MARKET", #orderType
+                    0,  #limitPrice
+                    0,  #stopPrice
+                    "GTC", #GTC ,DAY timeInForce
+                    "",  #OCO
+                    "", #order_id
+                    "", #strategy
+                    "" #strategy_id
+                )
+                time.sleep(1)
+                new_order_id = self.client.Orders(self.account_id).split("|")[-1]
+                #Check the result of the order
+                if self._check_execution_status(new_order_id,volume):
+                    #Generate the execution event and let's added to queue
+                    print(f"{Utils.dateprint()} - Market order BUY for {symbol} with volumne {volume} order id {new_order_id}  ")
+                    self._create_and_put_execution_event(new_order_id,volume)
+                    
+                # else : 
+                    # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
+                
+                    
+                    sql_query1 = f'UPDATE Orders SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    # sql_query2 = f'UPDATE Executions SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    
+                    
+                    try:
+                        conn = self._get_connection()
+                        cursor = conn.cursor()
+                        cursor.execute(sql_query1)
+                        # time.sleep(0.1)
+                        # cursor.execute(sql_query2)
+                        conn.commit()
+                    except Exception as exp:
+                        print(f"{Utils.dateprint()} - Error updating the order name {exp}")
+                        print(f"{Utils.dateprint()} - Revisa que el antivirus no este bloqueando la conexión a la base de datos")
+                        
+                    finally:
+                        conn.close()
+                else:
+                    print(f"{Utils.dateprint()} - There was an error in completing the market order SELL for {symbol}")
+
+            
+        else:
+            print(f'{Utils.dateprint()} - No se encontró una posición abierta para el símbolo {symbol} y el número de estrategia {magic_number}')
+            
     def create_and_put_place_peding_order_event(self,
                                                     order_event:OrderEvent)->None:
         
-        #Create pending order event
-        place_peding_order_event=PlacedPendingOrderEvent(
-                        symbol = order_event.symbol,
-                        signal = order_event.signal,
-                        target_order = order_event.target_order,
-                        target_price  = order_event.target_price,
-                        magic_number  = order_event.magic_number,
-                        sl = order_event.sl,          #STOP LOSS
-                        tp = order_event.tp,          #TAKE PROFIT
-                        volume =order_event.volume
-                            )
+        raise Exception("Not implemented")
         
-        self.event_queue.put(place_peding_order_event)
-    
     def _check_execution_status(self, 
-                                order_result  )->bool:
+                                order_id , volume_filled )->bool:
         
-        if order_result.retcode ==mt5.TRADE_RETCODE_DONE:
+        order_filled = self.client.Filled(order_id)
+        if order_filled == volume_filled: 
+        
             return True
-        elif order_result.retcode == mt5.TRADE_RETCODE_DONE_PARTIAL:
-            return True
+        elif order_filled < volume_filled and order_filled > 0:
+            return False
         else: 
             return False
-                
-    def _create_and_put_execution_event(self, order_result) -> None:
-        """
-        Creates an execution event based on the order result and puts it into the events queue.
+        
 
-        Args:
-            order_result (OrderResult): The result of the order execution.
+    def _create_and_put_execution_event(self, order_id, volume_filled) -> None:
+        # """
+        # Creates an execution event based on the order result and puts it into the events queue.
 
-        Returns:
-            None
-        """
+        # Args:
+        #     order_result (OrderResult): The result of the order execution.
+
+        # Returns:
+        #     None
+        # """
         # Obtenemos la información del deal resultado de la ejecución de la orden usando la POSICIÓN a la que el deal pertenece (en lugar del ticket del propio deal),
         # ya que en LIVE el resultado del deal suele ser 0 si lo consultamos inmediatamente.
-        #deal = mt5.history_deals_get(ticket=order_result.deal)[0]
         deal = None
 
         # Simulamos un fill_time usando el momento actual
-        # fill_time = pd.to_datetime('now', unit='ms')
         fill_time = datetime.now()
         
         # Creamos un pequeño bucle para dar tiempo al servidor a que genere el deal, y definimos un máximo de 5 intentos
         for _ in range(5):
             # Esperamos 0.5 segundos
             time.sleep(0.5)
-            try:
-                deal = mt5.history_deals_get(position=order_result.order)[0]  # Usamos position en lugar de ticket
-            except IndexError:
-                deal = None
+          
+            filled_order = self.client.Filled(order_id)
+            if filled_order == volume_filled:
+                deal = True
+        
                 
             if not deal:
                 # Si no obtenemos el deal, vamos a guardar el fill time como "ahora" para tener una aproximación -> puedes modificarlo si lo consideras necesario
@@ -391,347 +469,242 @@ class TradingPlatformMt5(ITradingPlatform):
                 break
         
         # Si pasado el bucle no hemos obtenido el deal, mostramos un mensaje de error
-        if not deal:
-            print(f"{Utils.dateprint()} - ORD EXEC: No se ha podido obtener el deal de la ejecución de la orden {order_result.order}, aunque probablemente haya sido ejecutada.")
+        if filled_order == volume_filled:
+            print(f"{Utils.dateprint()} - ORD EXEC: Se ha completado la orden con volumen {filled_order} de {volume_filled}")
 
-        # Creamos el execution event
-        execution_event = ExecutionEvent(symbol=order_result.request.symbol,
-                                        signal=SignalType.BUY if order_result.request.type == mt5.DEAL_TYPE_BUY else SignalType.SELL,
-                                        fill_price=order_result.price,
-                                        fill_time=fill_time if not deal else pd.to_datetime(deal.time_msc, unit='ms'),
-                                        volume=order_result.request.volume)
-        
-        # Colocar el execution event a la cola de eventos
-        self.event_queue.put(execution_event)
-        
-    def _map_timeframe(self,timeframe:str)->int:
-        timeframe_mapping = {
-            '1min': TIMEFRAME_M1,
-            '2min': TIMEFRAME_M2,                        
-            '3min': TIMEFRAME_M3,                        
-            '4min': TIMEFRAME_M4,                        
-            '5min': TIMEFRAME_M5,                        
-            '6min': TIMEFRAME_M6,                        
-            '10min': TIMEFRAME_M10,                       
-            '12min': TIMEFRAME_M12,
-            '15min': TIMEFRAME_M15,
-            '20min': TIMEFRAME_M20,                       
-            '30min': TIMEFRAME_M30,                       
-            '1h': TIMEFRAME_H1,                          
-            '2h': TIMEFRAME_H2,                          
-            '3h': TIMEFRAME_H3,                          
-            '4h': TIMEFRAME_H4,                          
-            '6h': TIMEFRAME_H6,                          
-            '8h': TIMEFRAME_H8,                          
-            '12h': TIMEFRAME_H12,
-            '1d': TIMEFRAME_D1,                       
-            '1w': TIMEFRAME_W1,                       
-            '1M': TIMEFRAME_MN1,                       
-            }   
-        
-        if not (tf := timeframe_mapping.get(timeframe))==None:
-            return tf 
-        else:
-            raise Exception("Timeframe not valid")
-        
-    def get_latest_closed_bar(self,symbol: str,timeframe : str)->pd.Series:
-        """Return last candle data from trading platform.
-
-        Args:
-            symbol (str): symbol used in trading platform
-            timeframe (str): time from dictionary
-                                   
-        Returns:
-            _type_: DataFrame with the last candle closed 
-        """
-        
-        tf=self._map_timeframe(timeframe)
-        from_pos = 1 #last candle closed ; 0 last candle in formation
-        count = 1
-        
-        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
-        try : 
-            if bars is None:
-                print(f"The symbol {symbol} doesn't have data" )
-                return pd.Series()
-            bars = pd.DataFrame(bars)
-            #Convert time column to datetime
-            bars['time']=pd.to_datetime(bars['time'],unit='s')
-            bars.set_index('time',inplace=True)
-            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
-            bars = bars[['open','high','low','close','tickvol','vol','spread']]
-        
-        
-        except Exception as e:
-            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
-        else: 
-            if bars.empty :
-                #If dataframe is empty
-                return pd.Series()
-            else:
-                return bars.iloc[-1]
-            
-    def get_lastest_close_bars(self,symbol:'str',timeframe:'str',num_bars:int=1)->pd.DataFrame:
-        """Return last N candles data from mt5.
-
-        Args:
-            symbol (str): symbol used in mt5
-            timeframe (str): time from dictionary
-                    '1min': mt5.TIMEFRAME_M1,
-                    '2min': mt5.TIMEFRAME_M2,                        
-                    '3min': mt5.TIMEFRAME_M3,                        
-                    '4min': mt5.TIMEFRAME_M4,                        
-                    '5min': mt5.TIMEFRAME_M5,                        
-                    '6min': mt5.TIMEFRAME_M6,                        
-                    '10min': mt5.TIMEFRAME_M10,                       
-                    '12min': mt5.TIMEFRAME_M12,
-                    '15min': mt5.TIMEFRAME_M15,
-                    '20min': mt5.TIMEFRAME_M20,                       
-                    '30min': mt5.TIMEFRAME_M30,                       
-                    '1h': mt5.TIMEFRAME_H1,                          
-                    '2h': mt5.TIMEFRAME_H2,                          
-                    '3h': mt5.TIMEFRAME_H3,                          
-                    '4h': mt5.TIMEFRAME_H4,                          
-                    '6h': mt5.TIMEFRAME_H6,                          
-                    '8h': mt5.TIMEFRAME_H8,                          
-                    '12h': mt5.TIMEFRAME_H12,
-                    '1d': mt5.TIMEFRAME_D1,                       
-                    '1w': mt5.TIMEFRAME_W1,                       
-                    '1M': mt5.TIMEFRAME_MN1,                       
-        Returns:
-            _type_: DataFrame with the last candle closed  
-        """
-        tf=self._map_timeframe(timeframe)
-        
-        from_pos = 1 #last candle closed ; 0 last candle in formation
-        count = num_bars if num_bars>0 else 1
-        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
-        try : 
-            if bars is None:
-                "if doen't have data return a dataframe empty"
-                print(f"The symbol {symbol} doesn't have data" )
-                return pd.DataFrae()
-            
-            bars = pd.DataFrame(bars)
-            #Convert time column to datetime
-            bars['time']=pd.to_datetime(bars['time'],unit='s')
-            bars.set_index('time',inplace=True)
-            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
-            bars = bars[['open','high','low','close','tickvol','vol','spread']]
-
-        
-        except Exception as e:
-            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
-        else: 
-            if bars.empty :
-                #If dataframe is empty
-                return pd.DataFrame()
-            else:
-                return bars
-    
+          
     def get_latest_closed_bar(self,symbol: str,timeframe:str='1min')->pd.Series:
-        """Return last candle data from mt5.
-
-        Args:
-            symbol (str): symbol used in mt5
-            timeframe (str): time from dictionary
-                    '1min': mt5.TIMEFRAME_M1,
-                    '2min': mt5.TIMEFRAME_M2,                        
-                    '3min': mt5.TIMEFRAME_M3,                        
-                    '4min': mt5.TIMEFRAME_M4,                        
-                    '5min': mt5.TIMEFRAME_M5,                        
-                    '6min': mt5.TIMEFRAME_M6,                        
-                    '10min': mt5.TIMEFRAME_M10,                       
-                    '12min': mt5.TIMEFRAME_M12,
-                    '15min': mt5.TIMEFRAME_M15,
-                    '20min': mt5.TIMEFRAME_M20,                       
-                    '30min': mt5.TIMEFRAME_M30,                       
-                    '1h': mt5.TIMEFRAME_H1,                          
-                    '2h': mt5.TIMEFRAME_H2,                          
-                    '3h': mt5.TIMEFRAME_H3,                          
-                    '4h': mt5.TIMEFRAME_H4,                          
-                    '6h': mt5.TIMEFRAME_H6,                          
-                    '8h': mt5.TIMEFRAME_H8,                          
-                    '12h': mt5.TIMEFRAME_H12,
-                    '1d': mt5.TIMEFRAME_D1,                       
-                    '1w': mt5.TIMEFRAME_W1,                       
-                    '1M': mt5.TIMEFRAME_MN1,                       
-        Returns:
-            _type_: DataFrame with the last candle closed 
-        """
-        tf=self._map_timeframe(timeframe)
-        from_pos = 1 #last candle closed ; 0 last candle in formation
-        count = 1
-        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
-        try : 
-            if bars is None:
-                print(f"The symbol {symbol} doesn't have data" )
-                return pd.Series()
-            bars = pd.DataFrame(bars)
-            #Convert time column to datetime
-            bars['time']=pd.to_datetime(bars['time'],unit='s')
-            bars.set_index('time',inplace=True)
-            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
-            bars = bars[['open','high','low','close','tickvol','vol','spread']]
         
-        
-        except Exception as e:
-            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
-        else: 
-            if bars.empty :
-                #If dataframe is empty
-                return pd.Series()
-            else:
-                return bars.iloc[-1]
-    
+        pass
     def get_latest_closed_bars(self,symbol: str ,timeframe:str='1min',num_bars:int=1)->pd.DataFrame:
-        """Return last N candles data from mt5.
-
-        Args:
-            symbol (str): symbol used in mt5
-            timeframe (str): time from dictionary
-                    '1min': mt5.TIMEFRAME_M1,
-                    '2min': mt5.TIMEFRAME_M2,                        
-                    '3min': mt5.TIMEFRAME_M3,                        
-                    '4min': mt5.TIMEFRAME_M4,                        
-                    '5min': mt5.TIMEFRAME_M5,                        
-                    '6min': mt5.TIMEFRAME_M6,                        
-                    '10min': mt5.TIMEFRAME_M10,                       
-                    '12min': mt5.TIMEFRAME_M12,
-                    '15min': mt5.TIMEFRAME_M15,
-                    '20min': mt5.TIMEFRAME_M20,                       
-                    '30min': mt5.TIMEFRAME_M30,                       
-                    '1h': mt5.TIMEFRAME_H1,                          
-                    '2h': mt5.TIMEFRAME_H2,                          
-                    '3h': mt5.TIMEFRAME_H3,                          
-                    '4h': mt5.TIMEFRAME_H4,                          
-                    '6h': mt5.TIMEFRAME_H6,                          
-                    '8h': mt5.TIMEFRAME_H8,                          
-                    '12h': mt5.TIMEFRAME_H12,
-                    '1d': mt5.TIMEFRAME_D1,                       
-                    '1w': mt5.TIMEFRAME_W1,                       
-                    '1M': mt5.TIMEFRAME_MN1,                       
-        Returns:
-            _type_: DataFrame with the last candle closed  
-        """
-        tf=self._map_timeframe(timeframe)
-        
-        from_pos = 1 #last candle closed ; 0 last candle in formation
-        count = num_bars if num_bars>0 else 1
-        bars=mt5.copy_rates_from_pos(symbol,tf,from_pos,count)
-        try : 
-            if bars is None:
-                "if doen't have data return a dataframe empty"
-                print(f"The symbol {symbol} doesn't have data" )
-                return pd.DataFrae()
-            
-            bars = pd.DataFrame(bars)
-            #Convert time column to datetime
-            bars['time']=pd.to_datetime(bars['time'],unit='s')
-            bars.set_index('time',inplace=True)
-            bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
-            bars = bars[['open','high','low','close','tickvol','vol','spread']]
-
-        
-        except Exception as e:
-            print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5.last_error()}, exception {e}")    
-        else: 
-            if bars.empty :
-                #If dataframe is empty
-                return pd.DataFrame()
-            else:
-                return bars
+      
+        pass
     def get_latest_tick(self,symbol:str)->dict:
         try:
             tick_info = TickInfo()
-            tick = mt5.symbol_info_tick(symbol)
-            if tick is None:
-                print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol. MT5 Error {mt5.last_error()}") 
-                return {}
-            
-        except Exception as exp:
-            
-            print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol . MT5 Error {mt5.last_error()}, exception {exp}")
-        else:
-            tick_info.set_values(tick._asdict())
+            tick_info.bid = self.client.MarketData(symbol,1)
+            tick_info.ask = self.client.MarketData(symbol,2)
+            tick_info.last = self.client.MarketData(symbol,0)
             return tick_info
+        except Exception as exp:
+            print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol . NT8 Error  exception {exp}")
+        
+
+    def _get_connection(self)->sqlite3.Connection:
+        return sqlite3.connect(os.path.join(self.working_path,'db', "NinjaTrader.sqlite"))
     
+    def _get_point_value(self, symbol_id:int)->float:
+
+        
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT PointValue FROM MasterInstruments where ID IN (SELECT masterinstrument FROM Instruments WHERE id = ?)", (symbol_id,))
+        point_value = cursor.fetchone() 
+        conn.close()
+        return point_value[0]
+    
+    def _get_tick_size(self, symbol_id:int)->float:
+        conn = sqlite3.connect(os.path.join(config["working_path"],'db', "NinjaTrader.sqlite"))
+        
+        
+        cursor = conn.cursor()
+        cursor.execute("SELECT TickSize FROM MasterInstruments where ID IN (SELECT masterinstrument FROM Instruments WHERE id = ?)", (symbol_id,))
+        tick_size = cursor.fetchone() 
+        conn.close()
+        return tick_size[0]
+    def _get_symbol_description(self, symbol_id:str)->str:
+        
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute("SELECT Description FROM MasterInstruments where ID IN (SELECT masterinstrument FROM Instruments WHERE id = ?)", (symbol_id,))
+        description = cursor.fetchone() 
+        conn.close()
+        return description[0]
     
     def get_symbol_info(self, symbol:str)->SymbolInfo:
         symbol_info=SymbolInfo()
         
         try:
-            symbol_info_dict = mt5.symbol_info(symbol)._asdict()
-            symbol_info.set_values(symbol_info_dict)
-            # info = mt5.symbol_info(symbol)
-            # if symbol_info_dict is None:
-            #     print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol. MT5 Error {mt5.last_error()}") 
-            #     return {}
+            symbol_info.name = symbol
+            symbol_id = self.symbol_ids[self.symbols.index(symbol)]
+            
+            
+            
+            symbol_info.timeframe = self.timeframes[self.symbols.index(symbol)]
+            symbol_info.bid = self.client.MarketData(symbol,1)
+            symbol_info.ask = self.client.MarketData(symbol,2)
+            symbol_info.last = self.client.MarketData(symbol,0)
+            
+            symbol_info.isin = f"{symbol_id}"
+            conn = self._get_connection()
+            cursor = conn.cursor()
+            cursor.execute("SELECT Description,PointValue,TickSize FROM MasterInstruments where ID IN (SELECT masterinstrument FROM Instruments WHERE id = ?)", (symbol_id,))
+            
+            description,point_value,tick_size = cursor.fetchone() 
+            conn.close()
+            
+            
+            symbol_info.point =point_value
+            symbol_info.description = description
+            symbol_info.trade_contract_size = tick_size
+            
             
 
         except Exception as exp:
             
-            print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol . MT5 Error {mt5.last_error()}, exception {exp}")
+            print(f"The symbol {symbol} doesn't exist or it is not posible to get information from symbol . NT8 Error  exception {exp}")
         else:
             return symbol_info
-        
+
     def check_for_new_data(self)->None:
         
-        #Check if there is new data for each symbol
-        #If there is new data, we create a data event and add it to the event stack.
-        
-        for symbol,timeframe in zip(self.symbols,self.timeframes):
-            #we'll access to the last data available
-            latest_bar= self.get_latest_closed_bar(symbol,timeframe)
-            if latest_bar is None:
-                continue
-            if not latest_bar.empty and latest_bar.name>self.last_bar_datetime[symbol]:
-                self.last_bar_datetime[symbol]=latest_bar.name
-                data_event  = DataEvent(symbol=symbol, data=latest_bar,timeframe=timeframe)
-                # we have to add the event to the event stack
-                self.event_queue.put(data_event)
-                
+        raise Exception("check_for_new_data - Not implemented")
+    
     def get_open_positions(self)->tuple:
-    
-        return mt5.positions_get()
-    
+        """
+        0  548297723 2020-03-18 15:00:55     1      0   548297723       3    0.01     1.09301  1.11490  1.06236        1.10104 -0.10   -8.03  EURUSD 
+        """        
+        # return mt5.positions_get()
+        sql_query = f"SELECT SUM(filled),orderAction,instrument FROM Orders where  account = (SELECT id FROM accounts WHERE name ={self.platform_props.account_id}) GROUP BY orderAction,Instrument ORDER BY instrument "
+
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute(sql_query)
+        positions = cursor.fetchone()
+        conn.close()
+        
+        
+        instruments_id = list[set([pos[2] for pos in positions])]
+      
+                    
+        # for position in positions:
+        
+        trading_positions = []
+        # for instrument_id in instruments_id:
+        #     for position in positions:
+                
+        #         if position[2] == instrument_id:
+                    
+                    
+            
+            
+        # if position_buy is None:
+        # trading_position = TradePosition()
+        # if position is None:
+        #     trading_position.type = 0
+        # else:
+        #     if position[0] > 0:
+        #         trading_position.type = 1
+        #         trading_position.volume = position[0]
+        #     elif position[0] < 0:
+        #         trading_position.type = 2
+        #         trading_position.volume = -position[0]
+        #     else:
+        #         trading_position.type = 0
+        #         trading_position.time = position[1]
+        #     trading_position.symbol = symbol
+        #     trading_position.price_open = position[2]
+
+        return trading_position
+            
+            
+            
     def get_strategy_open_positions(self ,magic_number: int = None)->tuple:
         
-        positions = []  
-        for position in mt5.positions_get():
-            if position.magic == magic_number:
-                positions.append(position)
-        return tuple(positions)
-    
+        sql_query = f"SELECT position,Time,Price,Quantity,Instrument from executions  WHERE Name = {magic_number} order by id desc LIMIT 1"
+        # print(sql_query)
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute(sql_query)
+        position = cursor.fetchone()
+        conn.close()
+        trading_positions = []
+        trading_position = TradePosition()
+        if position is None:
+            return trading_positions
+        else:
+            if position[0] > 0:
+                trading_position.type = 1
+                trading_position.volume = position[0]
+            elif position[0] < 0:
+                trading_position.type = 2
+                trading_position.volume = -position[0]
+            else:
+                trading_position.type = 0
+                trading_position.time = position[1]
+            trading_position.symbol = self.symbols[self.symbol_ids.index(position[4])]
+            trading_position.price_open = position[2]
+        trading_positions.append(trading_position)
+        return trading_positions
+
     def get_number_of_open_positions_by_symbol(self,symbol: str) -> dict[str,int]:
         
-        longs = 0
-        shorts = 0
-        for position in  mt5.positions_get(symbol=symbol):
-            if position.type == mt5.ORDER_TYPE_BUY:
-                longs +=1
-            else: 
-                shorts +=1
-                
-        return {'LONG':longs,'SHORT':shorts,'TOTAL':longs+shorts}
+        symbol_id = self.symbol_ids[self.symbols.index(symbol)]
+        sql_query = f"SELECT position from executions  WHERE Instrument = {symbol_id} order by id desc LIMIT 1"
+        # print(sql_query)
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute(sql_query)
+        position = cursor.fetchone()
+        conn.close()
+        
+        if position is None:
+            return {'LONG':0,'SHORT':0,'TOTAL':0}
+        elif position[0] ==0:
+            return {'LONG':0,'SHORT':0,'TOTAL':0}
+        elif position[0] > 0:
+            return {'LONG':position[0],'SHORT':0,'TOTAL':position[0]}
+        else:
+            return {'LONG':0,'SHORT':-position[0],'TOTAL':-position[0]}
+        
         
     def get_number_of_strategy_open_positions_by_symbol(self,symbol: str, magic_number: int)->dict[str,int]:
         
         longs = 0
         shorts = 0
-        for position in  mt5.positions_get(symbol=symbol):
-            if position.magic == magic_number:
-                if position.type == mt5.ORDER_TYPE_BUY:
-                    longs +=1
-                else:
-                    shorts +=1
-                
-        return {'LONG':longs,'SHORT':shorts,'TOTAL':longs+shorts}
+        symbol_id = self.symbol_ids[self.symbols.index(symbol)]
+        # print(
+        
+        sql_query_buy = f"SELECT sum(Filled) AS filled FROM Orders WHERE Instrument = {symbol_id} AND name= {magic_number} AND filled>=1 and OrderAction <=1 "
+        sql_query_sell = f"SELECT sum(Filled) AS filled FROM Orders WHERE Instrument = {symbol_id} AND name= {magic_number} AND filled>=1 and OrderAction >1 "
+        
+        # print(sql_query)
+        conn = self._get_connection()
+        cursor = conn.cursor()
+        cursor.execute(sql_query_buy)
+        position_buy = cursor.fetchone()
+        cursor.execute(sql_query_sell)
+        position_sell = cursor.fetchone()
+        conn.close()
+        
+        
+        if position_buy[0] is None:
+            longs = 0
+        else:
+            longs = position_buy[0]
+            
+        if position_sell[0] is None:
+            shorts = 0
+        else:
+            shorts = position_sell[0]
+        total = longs-shorts
+        if total == 0:
+            return {'LONG':0,'SHORT':0,'TOTAL':0}
+        if total >0:
+            return {'LONG':abs(total),'SHORT':0,'TOTAL':abs(total)}
+        else:
+            return {'LONG':0,'SHORT':abs(total),'TOTAL':abs(total)}
     
+          
     def get_symbol_index(self,symbol:str)->int:
-        """
-        Get the index of a symbol in the symbols list.
-        """
-        if symbol not in self.symbols:
-            raise ValueError(f"The symbol {symbol} is not in the symbols list")
+        # """
+        # Get the index of a symbol in the symbols list.
+        # """
+        raise Exception("Not implemented")
         return self.symbols.index(symbol)
+        # if symbol not in self.symbols:
+        #     raise ValueError(f"The symbol {symbol} is not in the symbols list")
+        # return self.symbols.index(symbol)
+        # pass
+    
+    

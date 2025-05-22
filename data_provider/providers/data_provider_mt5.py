@@ -193,9 +193,9 @@ class DataProviderMT5(IDataProvider):
             if bars is None:
                 print(f"The symbol {symbol} doesn't have data" )
                 raise Exception(f"The symbol {symbol} doesn't have data")
-                # return pd.Series()
+                
             bars = pd.DataFrame(bars)
-            #Convert time column to datetime
+                #Convert time column to datetime
             bars['time']=pd.to_datetime(bars['time'],unit='s')
             bars.set_index('time',inplace=True)
             bars.rename(columns={'tick_volume':'tickvol','real_volume':'vol'},inplace=True)
@@ -204,6 +204,7 @@ class DataProviderMT5(IDataProvider):
         
         except Exception as e:
             print(f"It doesn't recovery the data from the last candle for {symbol} {timeframe}. MT5 Error {mt5B.last_error()}, exception {e}")    
+            exit()
         else: 
             if bars.empty :
                 #If dataframe is empty
