@@ -302,7 +302,7 @@ class TradingPlatformNT8(ITradingPlatform):
                 # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
             
                 
-                sql_query1 = f'UPDATE orders SET Name={self.platform_props.magic_number} WHERE  OrderId={new_order_id}'
+                sql_query1 = f"UPDATE orders SET Name='{self.platform_props.magic_number}' WHERE  OrderId='{new_order_id}'"
                 try:
                     conn = self._get_connection()
                     cursor = conn.cursor()
@@ -364,7 +364,7 @@ class TradingPlatformNT8(ITradingPlatform):
                     # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
                 
                     
-                    sql_query1 = f'UPDATE Orders SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    sql_query1 = f"UPDATE Orders SET Name='{magic_number}' WHERE  OrderId='{new_order_id}'"
                     # sql_query2 = f'UPDATE Executions SET Name={magic_number} WHERE  OrderId={new_order_id};'
                     
                     
@@ -429,7 +429,7 @@ class TradingPlatformNT8(ITradingPlatform):
                     # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
                 
                     
-                    sql_query1 = f'UPDATE Orders SET Name={magic_number} WHERE  OrderId={new_order_id};'
+                    sql_query1 = f"UPDATE Orders SET Name='{magic_number}' WHERE  OrderId='{new_order_id}'"
                     # sql_query2 = f'UPDATE Executions SET Name={magic_number} WHERE  OrderId={new_order_id};'
                     
                     
