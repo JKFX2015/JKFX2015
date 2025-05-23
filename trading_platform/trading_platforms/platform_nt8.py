@@ -23,7 +23,21 @@ from utils.utils import Utils
 import pandas as pd
 from datetime import datetime
 from typing import Dict
-
+class OrderResult:
+    def __init__(self,
+                 symbol:str,
+                 signal:SignalType,
+                 fill_price:float,
+                 fill_time:datetime,
+                 volume:float):
+        self.symbol = symbol    
+        self.signal = signal
+        self.fill_price = fill_price
+        self.fill_time = fill_time
+        self.volume = volume
+        
+        
+        
 class TradingPlatformNT8(ITradingPlatform):
     
     def __init__(self,
@@ -189,10 +203,17 @@ class TradingPlatformNT8(ITradingPlatform):
         time.sleep(1)
         new_order_id = self.client.Orders(self.account_id).split("|")[-1]
         #Check the result of the order
-        if self._check_execution_status(new_order_id,order_event.volume):
+        
+        order_result = OrderResult(symbol=order_event.symbol,
+                                   signal=order_event.signal,
+                                   fill_price=self.client.AvgFillPrice(new_order_id),
+                                   fill_time=datetime.now(),
+                                   volume=order_event.volume)
+        
+        if self._check_execution_status(new_order_id, order_result):
             #Generate the execution event and let's added to queue
             print(f"{Utils.dateprint()} - Market order {order_event.signal} for {order_event.symbol} with volumne {order_event.volume} order id {new_order_id}  ")
-            self._create_and_put_execution_event(new_order_id,order_event.volume)
+            self._create_and_put_execution_event(new_order_id, order_result)
             
         # else : 
             # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
@@ -265,11 +286,17 @@ class TradingPlatformNT8(ITradingPlatform):
             print(f'{Utils.dateprint()} - Close position by ticket {ticket} -- review plaform!!!!')
             time.sleep(1)
             new_order_id = self.client.Orders(self.account_id).split("|")[-1]
+            
+            order_result = OrderResult(symbol=symbol,
+                                   signal=order_type,
+                                   fill_price=self.client.AvgFillPrice(new_order_id),
+                                   fill_time=datetime.now(),
+                                   volume=volume)
             #Check the result of the order
-            if self._check_execution_status(new_order_id,order_info[1]):
+            if self._check_execution_status(new_order_id,order_result):
                 #Generate the execution event and let's added to queue
-                print(f"{Utils.dateprint()} - Market order {order_type} for {symbol} with volumne {volume} order id {new_order_id}  ")
-                self._create_and_put_execution_event(new_order_id,order_info[1])
+                print(f"{Utils.dateprint()} - Market order {order_result.signal} for {order_result.symbol} with volumne {order_result.volume} order id {new_order_id}  ")
+                self._create_and_put_execution_event(new_order_id,order_result)
             
             # else : 
                 # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
@@ -321,11 +348,17 @@ class TradingPlatformNT8(ITradingPlatform):
                 )
                 time.sleep(1)
                 new_order_id = self.client.Orders(self.account_id).split("|")[-1]
+                
+                order_result = OrderResult(symbol=symbol,
+                                   signal='SELL',
+                                   fill_price=self.client.AvgFillPrice(new_order_id),
+                                   fill_time=datetime.now(),
+                                   volume=volume)
                 #Check the result of the order
-                if self._check_execution_status(new_order_id,volume):
+                if self._check_execution_status(new_order_id,order_result):
                     #Generate the execution event and let's added to queue
-                    print(f"{Utils.dateprint()} - Market order SELL for {symbol} with volumne {volume} order id {new_order_id}  ")
-                    self._create_and_put_execution_event(new_order_id,volume)
+                    print(f"{Utils.dateprint()} - Market order SELL for {symbol} with volumne {order_result.volume} order id {new_order_id}  ")
+                    self._create_and_put_execution_event(new_order_id,order_result)
                     
                 # else : 
                     # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
@@ -382,10 +415,15 @@ class TradingPlatformNT8(ITradingPlatform):
                 time.sleep(1)
                 new_order_id = self.client.Orders(self.account_id).split("|")[-1]
                 #Check the result of the order
-                if self._check_execution_status(new_order_id,volume):
+                order_result = OrderResult(symbol=symbol,
+                                   signal='BUY',
+                                   fill_price=self.client.AvgFillPrice(new_order_id),
+                                   fill_time=datetime.now(),
+                                   volume=volume)
+                if self._check_execution_status(new_order_id,order_result):
                     #Generate the execution event and let's added to queue
-                    print(f"{Utils.dateprint()} - Market order BUY for {symbol} with volumne {volume} order id {new_order_id}  ")
-                    self._create_and_put_execution_event(new_order_id,volume)
+                    print(f"{Utils.dateprint()} - Market order BUY for {symbol} with volumne {order_result.volume} order id {new_order_id}  ")
+                    self._create_and_put_execution_event(new_order_id,order_result)
                     
                 # else : 
                     # print(f"{Utils.dateprint()} - There was an error in completing the market order {order_event.signal} for {order_event.symbol}: {result.comment}")
@@ -421,19 +459,19 @@ class TradingPlatformNT8(ITradingPlatform):
         raise Exception("Not implemented")
         
     def _check_execution_status(self, 
-                                order_id , volume_filled )->bool:
+                                order_id , order_result:OrderResult)->bool:
         
         order_filled = self.client.Filled(order_id)
-        if order_filled == volume_filled: 
+        if order_filled == order_result.volume: 
         
             return True
-        elif order_filled < volume_filled and order_filled > 0:
+        elif order_filled < order_result.volume and order_filled > 0:
             return False
         else: 
             return False
         
 
-    def _create_and_put_execution_event(self, order_id, volume_filled) -> None:
+    def _create_and_put_execution_event(self, order_id, order_result:OrderResult) -> None:
         # """
         # Creates an execution event based on the order result and puts it into the events queue.
 
@@ -456,7 +494,7 @@ class TradingPlatformNT8(ITradingPlatform):
             time.sleep(0.5)
           
             filled_order = self.client.Filled(order_id)
-            if filled_order == volume_filled:
+            if filled_order == order_result.volume:
                 deal = True
         
                 
@@ -468,10 +506,19 @@ class TradingPlatformNT8(ITradingPlatform):
             else:
                 break
         
+        
         # Si pasado el bucle no hemos obtenido el deal, mostramos un mensaje de error
-        if filled_order == volume_filled:
-            print(f"{Utils.dateprint()} - ORD EXEC: Se ha completado la orden con volumen {filled_order} de {volume_filled}")
-
+        if filled_order == order_result.volume:
+            print(f"{Utils.dateprint()} - ORD EXEC: Se ha completado la orden con volumen {filled_order} de {order_result.volume}")
+            
+        execution_event = ExecutionEvent(symbol=order_result.symbol,
+                signal=order_result.signal,
+                fill_price=order_result.fill_price,
+                fill_time=fill_time if not deal else order_result.fill_time,
+                volume=order_result.volume)
+        
+        # Colocar el execution event a la cola de eventos
+        self.event_queue.put(execution_event)
           
     def get_latest_closed_bar(self,symbol: str,timeframe:str='1min')->pd.Series:
         

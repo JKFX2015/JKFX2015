@@ -64,7 +64,7 @@ if __name__=="__main__":
         raise ValueError("El número de símbolos de datos no coincide con el número de símbolos de trading")
     
     magic_number = config["magic_number"]
-    
+    week_days = config["DMRI_config"]["week_days"]
       
     # #Main event stack 
     events_queue= Queue()
@@ -144,7 +144,8 @@ if __name__=="__main__":
         direction=direction,  #up or down
         period_ahead=period_ahead,  #3 
         sl_points=0,
-        tp_points=0)
+        tp_points=0,
+        week_days=week_days)
     
     SIGNAL_GENERATOR = SignalGenerator(
         events_queue=events_queue,

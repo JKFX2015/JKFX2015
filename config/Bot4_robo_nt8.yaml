@@ -39,10 +39,28 @@ timeframe: 1min
 DMRI_config:
   output_metadata_path: "DMRI_files/_metadata.json"
   period_ahead: 2
-  direction: "down"
+  direction: "up"
   rules:
     - name: rule1
       description: "Rule 1"
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
-      condition: "(ratio_HL >= 1.00033) & (rsi_64 <= 53.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00033)"
+      condition: "(ratio_HL >= 0.8) & (rsi_64 <= 60) & (rsi_64 >= 23.48) & (ratio_HO >= 0.8)"
+
+  week_days:
+    - day : 0           # Monday
+      start_time : '00:00'
+      end_time : '22:00'
+    - day : 1           # Tuesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 2           # Wednesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 3           # Thursday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 4           # Friday  
+      start_time: '00:00'
+      end_time : '21:00'
     
+  

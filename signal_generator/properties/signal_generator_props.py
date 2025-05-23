@@ -19,6 +19,7 @@ class PasantiasProps(BaseSignalProps):
     period_ahead : int
     sl_points : int
     tp_points : int
+    week_days : list[dict]
 
     # model_config = ConfigDict(arbitrary_types_allowed=True)
 
