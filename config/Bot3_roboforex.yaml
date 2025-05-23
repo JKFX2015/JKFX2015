@@ -39,3 +39,19 @@ DMRI_config:
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
       condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
     
+  week_days:
+    - day : 0           # Monday
+      start_time : '00:00'
+      end_time : '22:00'
+    - day : 1           # Tuesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 2           # Wednesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 3           # Thursday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 4           # Friday  
+      start_time: '00:00'
+      end_time : '19:00'

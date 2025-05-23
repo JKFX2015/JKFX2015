@@ -1,0 +1,66 @@
+platform_data:
+    name: mt5_dukas
+    type: mt5
+    path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
+    login: 1707505160
+    password: RE~$w4g.
+    server: Dukascopy-demo-mt5-1
+    timeout: 10000
+    portable: false
+    
+    symbols:
+      - name: BTCUSD
+        timeframe: 1min
+        
+      # - name: ETHUSD
+        # timeframe: 1min
+
+platform:
+    name: nt8_roboforex
+    type: nt8
+    host: 127.0.0.1
+    port: 36973
+    path: "C:/Program Files/NinjaTrader 8/bin"
+    working_path: d:/Documents/NinjaTrader 8
+    account_id: DEMO4756472
+    # DEMO4756472
+    timeout: 10000
+
+    symbols:
+      - name : MNQ Jun25
+        id : 699839150767299 
+        timeframe: 1min
+      # - name: ETHUSD
+        # timeframe: 1min
+        # points: 0.000001
+magic_number: 99946
+
+timeframe: 1min
+DMRI_config:
+  output_metadata_path: "DMRI_files/_metadata.json"
+  period_ahead: 2
+  direction: "up"
+  rules:
+    - name: rule1
+      description: "Rule 1"
+      # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      condition: "(ratio_HL >= 0.8) & (rsi_64 <= 60) & (rsi_64 >= 23.48) & (ratio_HO >= 0.8)"
+
+  week_days:
+    - day : 0           # Monday
+      start_time : '00:00'
+      end_time : '22:00'
+    - day : 1           # Tuesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 2           # Wednesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 3           # Thursday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 4           # Friday  
+      start_time: '00:00'
+      end_time : '21:00'
+    
+  

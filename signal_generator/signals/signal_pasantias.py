@@ -1,3 +1,4 @@
+import datetime
 from queue import Queue
 
 import numpy as np
@@ -30,7 +31,7 @@ class SignalPasantias(ISignalGenerator):
         self.DATA_PROVIDER = properties.data_provider
         self._metadata = load_metadata(output_metadata_path) 
         self.min_periods = get_min_periods(self.rule,self._metadata)
-        
+        self.week_days = properties.week_days
         self.on_position = 0
         
         
@@ -57,7 +58,13 @@ class SignalPasantias(ISignalGenerator):
             return False
         
     
-            
+    def _is_time_in_range(self, week_days: list[dict], current_time: datetime)->bool:
+        for day in week_days:
+            if day['day'] == current_time.weekday():
+                if current_time.strftime('%H:%M') >= day['start_time'] and current_time.strftime('%H:%M') <= day['end_time']:
+                    return True
+        return False
+        
     def generate_signal(self, data_event: DataEvent,
                         portfolio: Portfolio,
                         order_executor : OrderExecutor,) -> SignalEvent:
@@ -76,10 +83,25 @@ class SignalPasantias(ISignalGenerator):
         open_positions = self.TRADING_PLATFORM.get_number_of_strategy_open_positions_by_symbol(symbol=symbol_trading, magic_number=portfolio.magic)
                 
         #we'll detect a buy signal
-        points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_data).point
+        points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_trading).point
         signal  =""
-        
-        if open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
+
+        if not self._is_time_in_range(self.week_days, datetime.datetime.now()) :
+            #si estamos fuera de rango y tenemos posiciones abiertas, las cerramos
+            #y si estamos fuera de rango y no tenemos posiciones abiertas, no hacemos nada
+
+            if open_positions['LONG'] >= 0:
+                order_executor.close_strategy_long_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
+            if open_positions['SHORT'] >= 0:
+                order_executor.close_strategy_short_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
+            self.period_from_shutter = 0
+            self.on_position = 0
+            self.period_from_shutter = 0
+            self.on_position = 0
+            price = 0
+            sl_price = 0
+            tp_price = 0
+        elif open_positions['LONG'] == 0 and self._compute_rule(bars) and self.direction=='up' and self.period_from_shutter ==0:
             if open_positions['SHORT'] >0:
                 #signal buy emited but we have a sell order.
                 order_executor.close_strategy_short_position_by_symbol(symbol=symbol_trading,magic_number=portfolio.magic)
@@ -122,7 +144,8 @@ class SignalPasantias(ISignalGenerator):
             self.period_from_shutter +=1
         # else: 
             # signal  =""
-
+        elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.on_position==0:
+            self.on_position = 1
         if signal != "" :
             
             signal_event = SignalEvent(

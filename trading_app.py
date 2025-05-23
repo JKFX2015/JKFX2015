@@ -11,7 +11,7 @@ from order_executor.order_executor import OrderExecutor
 
 from portfolio.ports.portfolio_properties import MT5PortfolioProps
 from trading_platform.trading_platform import TradingPlatform
-from trading_platform.ports.trading_platform_properties import MT5PlatformProps
+from trading_platform.ports.trading_platform_properties import MT5PlatformProps, NT8PlatformProps
 
 from portfolio.portfolio import Portfolio
 
@@ -64,7 +64,7 @@ if __name__=="__main__":
         raise ValueError("El número de símbolos de datos no coincide con el número de símbolos de trading")
     
     magic_number = config["magic_number"]
-    
+    week_days = config["DMRI_config"]["week_days"]
       
     # #Main event stack 
     events_queue= Queue()
@@ -93,14 +93,28 @@ if __name__=="__main__":
 
     if config_trading["type"] == "mt5":
         platform_trading_props = MT5PlatformProps(
-                server=config["platform"]["server"],
-                path=config["platform"]["path"],
-                login=config["platform"]["login"],
-                password=config["platform"]["password"],
-                timeout=config["platform"]["timeout"],
-                portable=config["platform"]["portable"],
+                server=config_trading["server"],
+                path=config_trading["path"],
+                login=config_trading["login"],
+                password=config_trading["password"],
+                timeout=config_trading["timeout"],
+                portable=config_trading["portable"],
                 symbols=symbols,
                 timeframes=timeframes)
+        
+    elif config_trading["type"] == "nt8":
+        symbol_ids = [symbol["id"] for symbol in config_trading["symbols"]]
+        platform_trading_props = NT8PlatformProps(
+            path=config_trading["path"],
+            working_path=config_trading["working_path"],
+            host=config_trading["host"],
+            port=config_trading["port"],
+            account_id=config_trading["account_id"],
+            timeout=config_trading["timeout"],
+            symbols=symbols,
+            timeframes=timeframes,
+            symbol_ids = symbol_ids
+            )
     else:
         raise ValueError("El tipo de plataforma de trading no es válido") 
     
@@ -112,9 +126,6 @@ if __name__=="__main__":
 
     PORTFOLIO = Portfolio(platform=PLATFORM_TRADING,magic_number=magic_number)
 
-    # PLATFORM_TRADING.connect()
-
-    #        
     
         
 
@@ -133,7 +144,8 @@ if __name__=="__main__":
         direction=direction,  #up or down
         period_ahead=period_ahead,  #3 
         sl_points=0,
-        tp_points=0)
+        tp_points=0,
+        week_days=week_days)
     
     SIGNAL_GENERATOR = SignalGenerator(
         events_queue=events_queue,
@@ -146,7 +158,7 @@ if __name__=="__main__":
     
     POSITION_SIZER = PositionSizer(event_queue=events_queue,
                                 #    sizing_properties=MinSizingProps(),
-                                   sizing_properties=FixedSizingProps(volume=0.05),  #(volume=0.09),         #9% de riesgo
+                                   sizing_properties=FixedSizingProps(volume=1),  #(volume=0.09),         #9% de riesgo
                                 #    sizing_properties=RiskPctSizingProps(risk_pct=0.01),
                                    data_provider=DATAPROVIDER,
                                    trading_platform=PLATFORM_TRADING)
