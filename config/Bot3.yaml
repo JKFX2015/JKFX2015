@@ -2,8 +2,8 @@ platform_data:
     name: mt5_dukas
     type: mt5
     path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
-    login: 1707505160
-    password: RE~$w4g.
+    login: 795241378
+    password: V9wJewb@
     server: Dukascopy-demo-mt5-1
     timeout: 10000
     portable: false
@@ -15,14 +15,14 @@ platform:
     name: mt5_dukas
     type: mt5
     path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
-    login: 1707505160
-    password: RE~$w4g.
+    login: 795241378
+    password: V9wJewb@
     server: Dukascopy-demo-mt5-1
     timeout: 10000
     portable: false
 
     symbols:
-      - name: EURUSD
+      - name: BTCUSD
         timeframe: 1min
        
 magic_number: 99988
@@ -36,7 +36,8 @@ DMRI_config:
     - name: rule1
       description: "Rule 1"
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
-      condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
+      # condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
+      condition: "(rsi_64 <= 65.51)"
     
   week_days:
     - day : 0           # Monday
@@ -53,4 +54,10 @@ DMRI_config:
       end_time : '22:00'
     - day : 4           # Friday  
       start_time: '00:00'
-      end_time : '19:00'
+      end_time : '22:00'
+    - day : 5           # Saturday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 6           # Sunday  
+      start_time: '00:00'
+      end_time : '22:00'

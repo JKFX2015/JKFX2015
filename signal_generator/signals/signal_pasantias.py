@@ -50,7 +50,7 @@ class SignalPasantias(ISignalGenerator):
         
         # df y i son variables que se utilizan en el setup_code al momento de evaluar la regla
         i=-1
-        if eval(self.setup_code):
+        if self.setup_code!='' and eval(self.setup_code):
             
             return True
         else:

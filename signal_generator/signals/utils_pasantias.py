@@ -2,7 +2,6 @@ import json
 import polars as pl
 import pandas as pd
 
-
 def get_part_rule(rule):
     rule = rule.replace('(', '').replace(')', '')
     if ">=" in rule:
@@ -69,7 +68,17 @@ def get_min_periods(rules_to_test,_metadata):
         return max(min_periods)
     else:
         return 1
-
+def multiline_eval(df,expr:list):
+    contexto = {"df": df, "pl": pl, "pd": pd}
+    for i in range(len(expr)):
+        if i!=len(expr)-1:
+        #   print(f"exec :  {expr[i]}")
+          exec(compile(expr[i], 'file', 'exec'), contexto)
+        else:
+        #   print(f"eval :  {expr[i]}")
+          result = eval(expr[i], contexto)
+          return result
+      
 def get_setup_code(df,rules_to_test,_metadata):
     setup_codes=[]
     df = pl.from_pandas(df)
@@ -95,21 +104,29 @@ def get_setup_code(df,rules_to_test,_metadata):
         
         setup_code = []
         flag_error_setup_code=False
+        
         for col,comparation,value in zip(columns_to_test,comparation_list,value_list):
             # print(col,comparation,value)
 
             if 'expression_polars' in _metadata[col]['receta_generacion']:
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']#.replace('dyn int: ', '').replace('[', '').replace(']', '').replace('col("', 'df["').replace('")', '"]')
              
-                import_code = ''
+                # import_code = ''
             elif 'function' in _metadata[col]['receta_generacion']:
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']
-                import_code = _metadata[col]['receta_generacion']['import_required']
+                # import_code = _metadata[col]['receta_generacion']['import_required']
             try:
-                exec(import_code)
-                # exec('from ta.volatility import AverageTrueRange')
+                #Agrega el codigo con el que se dispara la regla.
                 setup_code.append(f'df["{col}"][i] {comparation} {value}')
-                serie_indicator= pl.Series(eval(python_code))
+                if isinstance(python_code,list):
+                    #genera la columna con el indicador de la regla
+                    serie_indicator=pl.Series(multiline_eval(df,python_code))
+                else:
+                    #genera la columna con el indicador de la regla
+                    if 'import_required' in _metadata[col]['receta_generacion']:
+                        import_code = _metadata[col]['receta_generacion']['import_required']
+                        exec(import_code)
+                    serie_indicator= pl.Series(eval(python_code))
                 df=df.with_columns(
                     serie_indicator.alias(f'{col}')
                     )

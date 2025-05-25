@@ -487,7 +487,10 @@
                 "window": 64
             },
             "extra_function": "rsi",
-            "python_calculation": "RSIIndicator(close=df['Close'].to_pandas(), window=64,fillna=True).rsi()",
+            "python_calculation": ["from ta.momentum import RSIIndicator",
+                "df = pd.DataFrame(df, columns=['Close', 'High', 'Low', 'Open', 'Volume'])",
+                "RSIIndicator(close=df['Close'], window=64,fillna=True).rsi()"],
+                                    
             "import_required": "from ta.momentum import RSIIndicator"
         },
         "estado_seleccion": {

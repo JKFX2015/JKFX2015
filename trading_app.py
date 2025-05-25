@@ -158,7 +158,7 @@ if __name__=="__main__":
     
     POSITION_SIZER = PositionSizer(event_queue=events_queue,
                                 #    sizing_properties=MinSizingProps(),
-                                   sizing_properties=FixedSizingProps(volume=1),  #(volume=0.09),         #9% de riesgo
+                                   sizing_properties=FixedSizingProps(volume=0.01),  #(volume=0.09),         #9% de riesgo
                                 #    sizing_properties=RiskPctSizingProps(risk_pct=0.01),
                                    data_provider=DATAPROVIDER,
                                    trading_platform=PLATFORM_TRADING)

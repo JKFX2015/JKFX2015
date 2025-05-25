@@ -2,15 +2,15 @@ platform_data:
     name: mt5_dukas
     type: mt5
     path: C:/Program Files/Dukascopy MetaTrader 5/terminal64.exe
-    login: 1707505160
-    password: RE~$w4g.
+    login: 795241378
+    password: V9wJewb@
     server: Dukascopy-demo-mt5-1
     timeout: 10000
     portable: false
     
     symbols:
-      - name: BTCUSD
-        timeframe: 1min
+      - name: USATECH.IDX
+        timeframe: 1h
         
       # - name: ETHUSD
         # timeframe: 1min
@@ -29,22 +29,26 @@ platform:
     symbols:
       - name : MNQ Jun25
         id : 699839150767299 
-        timeframe: 1min
+        timeframe: 1h
       # - name: ETHUSD
         # timeframe: 1min
         # points: 0.000001
-magic_number: 99946
+magic_number: 90001
 
-timeframe: 1min
+timeframe: 1h
 DMRI_config:
-  output_metadata_path: "DMRI_files/_metadata.json"
+  output_metadata_path: "DMRI_files/US_Tech_100_Mini_M1_metadata.json"
   period_ahead: 2
   direction: "up"
   rules:
     - name: rule1
       description: "Rule 1"
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
-      condition: "(ratio_HL >= 0.8) & (rsi_64 <= 60) & (rsi_64 >= 23.48) & (ratio_HO >= 0.8)"
+      condition: "(atr_7 >= 42.908954) & (ratio_HC >= 1.001854) & (bb_lband_50_5 <= 11636.454786) & (rsi_5 <= 62.443902) & (ratio_HO >= 1.002979) & (rsi_19 >= 38.026028)"
+    - name: rule2
+      description: "Rule 2"
+      # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
+      condition: "(ratio_HC >= 1.002227) & (bb_lband_30_10 <= 11672.038332) & (cci_93 <= -91.849593) & (rsi_19 >= 38.57913)"
 
   week_days:
     - day : 0           # Monday
@@ -62,5 +66,12 @@ DMRI_config:
     - day : 4           # Friday  
       start_time: '00:00'
       end_time : '21:00'
-    
+    - day : 5           # Saturday  
+      start_time: '00:00'
+      end_time : '23:00'
+    - day : 6           # Sunday  
+      start_time: '00:00'
+      end_time : '23:00'
+
+
   
