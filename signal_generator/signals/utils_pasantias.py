@@ -68,24 +68,99 @@ def get_min_periods(rules_to_test,_metadata):
         return max(min_periods)
     else:
         return 1
-def multiline_eval(df,expr:list):
-    contexto = {"df": df, "pl": pl, "pd": pd}
-    for i in range(len(expr)):
-        if i!=len(expr)-1:
-        #   print(f"exec :  {expr[i]}")
-          exec(compile(expr[i], 'file', 'exec'), contexto)
-        else:
-        #   print(f"eval :  {expr[i]}")
-          result = eval(expr[i], contexto)
-          return result
+# def multiline_eval(df,expr:list):
+#     contexto = {"df": df, "pl": pl, "pd": pd}
+#     for i in range(len(expr)):
+#         if i!=len(expr)-1:
+#         #   print(f"exec :  {expr[i]}")
+#           exec(compile(expr[i], 'file', 'exec'), contexto)
+#         else:
+#         #   print(f"eval :  {expr[i]}")
+#           result = eval(expr[i], contexto)
+#           return result
       
+# def get_setup_code(df,rules_to_test,_metadata):
+#     setup_codes=[]
+#     df = pl.from_pandas(df)
+#     df.columns = ['Open', 'High', 'Low', 'Close', 'Volume', 'vol', 'spread']
+    
+#     # df = df['Date','Open','High','Low','Close','Volume']
+#     df = df[['Open','High','Low','Close','Volume']]
+#     for i in range(len(rules_to_test)):
+#         # print(rules_to_test[i])
+        
+#         rules_individuals=rules_to_test[i].split('&')
+#         # rules_individuals=rules_to_test[0].split('&')
+#         columns_to_test=[]
+#         comparation_list=[]
+#         value_list=[]
+        
+#         for rule in rules_individuals:
+#             column, value, comparation = get_part_rule(rule)
+#             columns_to_test.append(column)
+#             comparation_list.append(comparation)
+            
+#             value_list.append(value)
+        
+#         setup_code = []
+#         flag_error_setup_code=False
+        
+#         for col,comparation,value in zip(columns_to_test,comparation_list,value_list):
+#             # print(col,comparation,value)
+
+#             if 'expression_polars' in _metadata[col]['receta_generacion']:
+#                 python_code  = _metadata[col]['receta_generacion']['python_calculation']#.replace('dyn int: ', '').replace('[', '').replace(']', '').replace('col("', 'df["').replace('")', '"]')
+             
+#                 # import_code = ''
+#             elif 'python_calculation' in _metadata[col]['receta_generacion']:
+#                 python_code  = _metadata[col]['receta_generacion']['python_calculation']
+#                 # import_code = _metadata[col]['receta_generacion']['import_required']
+#             try:
+#                 #Agrega el codigo con el que se dispara la regla.
+#                 setup_code.append(f'df["{col}"][i] {comparation} {value}')
+#                 if isinstance(python_code,list):
+#                     #genera la columna con el indicador de la regla
+#                     serie_indicator=pl.Series(multiline_eval(df,python_code))
+#                 else:
+#                     #genera la columna con el indicador de la regla
+#                     if 'import_required' in _metadata[col]['receta_generacion']:
+#                         import_code = _metadata[col]['receta_generacion']['import_required']
+#                         exec(import_code)
+#                     serie_indicator= pl.Series(eval(python_code))
+#                 df=df.with_columns(
+#                     serie_indicator.alias(f'{col}')
+#                     )
+#             except Exception as e:
+#                 # st.error(f"Error al importar el código: {e}")
+#                 print(f"Error al importar el código: {e}")
+#                 flag_error_setup_code=True
+#                 # print("")
+            
+#         if len(setup_code)>0:
+#             setup_code=' and '.join(setup_code)
+#         else:
+#             setup_code='True'  
+                
+                
+#             setup_code_txt = ' and '.join(setup_codes)
+#         setup_codes.append(setup_code)
+#     # print(min_periods)
+#     setup_code_txt = ' or '.join(setup_codes)
+#     if not flag_error_setup_code:
+#         return df,setup_code_txt
+#     else:
+#         return df,''
+def multiline_eval(df,texto):
+    contexto = {"df": df,"pd":pd,"pl":pl}
+    exec(texto, contexto)
+    return contexto['result']
+
 def get_setup_code(df,rules_to_test,_metadata):
     setup_codes=[]
     df = pl.from_pandas(df)
     df.columns = ['Open', 'High', 'Low', 'Close', 'Volume', 'vol', 'spread']
-    
     # df = df['Date','Open','High','Low','Close','Volume']
-    df = df[['Open','High','Low','Close','Volume']]
+    min_periods=[]
     for i in range(len(rules_to_test)):
         # print(rules_to_test[i])
         
@@ -104,35 +179,43 @@ def get_setup_code(df,rules_to_test,_metadata):
         
         setup_code = []
         flag_error_setup_code=False
-        
         for col,comparation,value in zip(columns_to_test,comparation_list,value_list):
             # print(col,comparation,value)
 
             if 'expression_polars' in _metadata[col]['receta_generacion']:
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']#.replace('dyn int: ', '').replace('[', '').replace(']', '').replace('col("', 'df["').replace('")', '"]')
-             
-                # import_code = ''
+                min_periods.append(1)
+                import_code = ''
             elif 'python_calculation' in _metadata[col]['receta_generacion']:
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']
-                # import_code = _metadata[col]['receta_generacion']['import_required']
+                # print(_metadata[col]['receta_generacion']['kwargs']['window'])
+                if 'window' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window']
+                    min_periods.append(period)
+                if 'window1' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window1']
+                    min_periods.append(period)
+                if 'window2' in _metadata[col]['receta_generacion']['kwargs']:   
+                    period=_metadata[col]['receta_generacion']['kwargs']['window2']
+                    min_periods.append(period)
+                if 'period' in _metadata[col]['receta_generacion']['kwargs']:
+                    period=_metadata[col]['receta_generacion']['kwargs']['period']
+                    min_periods.append(period)
+                import_code = ''
             try:
-                #Agrega el codigo con el que se dispara la regla.
-                setup_code.append(f'df["{col}"][i] {comparation} {value}')
-                if isinstance(python_code,list):
-                    #genera la columna con el indicador de la regla
-                    serie_indicator=pl.Series(multiline_eval(df,python_code))
-                else:
-                    #genera la columna con el indicador de la regla
-                    if 'import_required' in _metadata[col]['receta_generacion']:
-                        import_code = _metadata[col]['receta_generacion']['import_required']
-                        exec(import_code)
+                if len(python_code.split("\n"))==1:
+                    exec(import_code)
+                    # exec('from ta.volatility import AverageTrueRange')
                     serie_indicator= pl.Series(eval(python_code))
+                else:
+                    serie_indicator= pl.Series(multiline_eval(df,python_code))
                 df=df.with_columns(
                     serie_indicator.alias(f'{col}')
                     )
+                setup_code.append(f'df["{col}"][i] {comparation} {value}')
             except Exception as e:
-                # st.error(f"Error al importar el código: {e}")
-                print(f"Error al importar el código: {e}")
+                st.error(f"Error al importar el código: {e}")
+                # st.error(f"Error al importar el código: ")
                 flag_error_setup_code=True
                 # print("")
             
@@ -142,15 +225,15 @@ def get_setup_code(df,rules_to_test,_metadata):
             setup_code='True'  
                 
                 
-            setup_code_txt = ' and '.join(setup_codes)
+            # setup_code_txt = ' and '.join(setup_codes)
         setup_codes.append(setup_code)
     # print(min_periods)
     setup_code_txt = ' or '.join(setup_codes)
-    if not flag_error_setup_code:
-        return df,setup_code_txt
+    if len(min_periods)>0 and not flag_error_setup_code:
+        return df,setup_code_txt,max(min_periods)
     else:
-        return df,''
-    
+        return df,'',1
+
 def load_metadata(output_metadata_path):
     """
     Carga un archivo JSON de metadatos.

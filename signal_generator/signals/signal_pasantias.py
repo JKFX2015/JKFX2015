@@ -46,7 +46,7 @@ class SignalPasantias(ISignalGenerator):
     
     def _compute_rule(self, df_data: pl.DataFrame)->float : 
         
-        df ,self.setup_code = get_setup_code(df_data , self.rule,self._metadata)
+        df ,self.setup_code, _= get_setup_code(df_data , self.rule,self._metadata)
         
         # df y i son variables que se utilizan en el setup_code al momento de evaluar la regla
         i=-1
