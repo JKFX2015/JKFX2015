@@ -112,7 +112,7 @@ def get_setup_code(df,rules_to_test,_metadata):
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']#.replace('dyn int: ', '').replace('[', '').replace(']', '').replace('col("', 'df["').replace('")', '"]')
              
                 # import_code = ''
-            elif 'function' in _metadata[col]['receta_generacion']:
+            elif 'python_calculation' in _metadata[col]['receta_generacion']:
                 python_code  = _metadata[col]['receta_generacion']['python_calculation']
                 # import_code = _metadata[col]['receta_generacion']['import_required']
             try:

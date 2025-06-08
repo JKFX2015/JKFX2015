@@ -29,7 +29,7 @@ magic_number: 99988
 
 timeframe: 1min
 DMRI_config:
-  output_metadata_path: "DMRI_files/_metadata.json"
+  output_metadata_path: "DMRI_files/EURUSD_LMAX2_metadata.json"
   period_ahead: 2
   direction: "up"
   rules:
@@ -37,7 +37,7 @@ DMRI_config:
       description: "Rule 1"
       # condition: "(ratio_HL >= 1.00053) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.00053)"
       # condition: "(ratio_HL >= 1.0) & (rsi_64 <= 65.51) & (rsi_64 >= 43.48) & (ratio_HO >= 1.0)"
-      condition: "(rsi_64 <= 65.51)"
+      condition: "(cci_93_minus_shift56 >= 8.871923) & (cci_93_div_shift67 <= 0.91848) & (cci_93_mult_shift56 >= 1894.809132) & (cci_93_div_shift34 <= 0.882868)"
     
   week_days:
     - day : 0           # Monday
