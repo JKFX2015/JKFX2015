@@ -1,0 +1,29 @@
+platform_data:
+  type: "file_reader"
+  file_path: "C:\\temp\\nt8_data.txt"
+  symbols:
+    - name: "MNQ SEP25"
+      timeframe: "1min"
+
+platform:
+  type: "mt5"  # Solo para compatibilidad, no se conectará
+  server: "TestServer"
+  path: "C:\\Program Files\\MetaTrader 5\\terminal64.exe"
+  login: 12345
+  password: "test"
+  timeout: 60000
+  portable: false
+  order_comment: "NT8 Data Test"
+  symbols:
+    - name: "NAS100"
+      timeframe: "1min"
+
+magic_number: 123456
+
+DMRI_config:
+  week_days: [1, 2, 3, 4, 5]
+  rules:
+    - condition: "simple_buy_signal"
+  output_metadata_path: "DMRI_files/"
+  period_ahead: 3
+  direction: "up"

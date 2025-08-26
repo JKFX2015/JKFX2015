@@ -4,6 +4,8 @@
     // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
+
+
     
         {
             "name": "Python Debugger: Current File",
@@ -28,12 +30,29 @@
         //     "args": "--config config/Bot1.yaml"
         // },
         {
-            "name": "Trading engine arg 2",
-            "type": "debugpy",
+            "name": "Trading engine JK1",
+            "type": "python",
             "request": "launch",
             "program": "trading_app.py",
             "console": "integratedTerminal",
-            "args": "--config config/Bot3.yaml"
+            "args": "--config config/Bot_JK_REGLA_1.yaml"
+        },
+        {
+            "name": "Trading engine JK2",
+            "type": "python",
+            "request": "launch",
+            "program": "trading_app.py",
+            "console": "integratedTerminal",
+            "args": "--config config/Bot_JK_REGLA_2.yaml"
+        },
+        
+        {
+            "name": "Trading engine arg 2",
+            "type": "python",
+            "request": "launch",
+            "program": "trading_app.py",
+            "console": "integratedTerminal",
+            "args": "--config config/Bot_JK_REGLA_1.yaml"
         },
         {
             "name": "Trading engine NT8",
@@ -59,5 +78,20 @@
             "console": "integratedTerminal",
             "args": "--instrument 'MNQ'--get_accounts"
         }
+        {
+            "name": "Trading engine JK_%W_R_1",
+            "type": "python",
+            "request": "launch",
+            "program": "trading_app.py",
+            "console": "integratedTerminal",
+            "args": "--config config/Bot_JK_REGLA_%W_R_1.yaml"
+        }
+
+
+
+
+
+
+
     ]
 }

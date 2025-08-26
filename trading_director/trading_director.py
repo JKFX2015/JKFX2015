@@ -46,8 +46,9 @@ class TradingDirector():
         }
         self.ORDER_EXECUTOR = order_executer
         self.NOTIFICATIONS = notification_service
-        self.NOTIFICATIONS.send_notification(title=f"Strategy starting",
-                                             message=f"{Utils.dateprint()} -Starting strategy with magic number {self.ORDER_EXECUTOR.PORTFOLIO.magic}")
+        if self.NOTIFICATIONS is not None:
+            self.NOTIFICATIONS.send_notification(title=f"Strategy starting",
+                                                 message=f"{Utils.dateprint()} -Starting strategy with magic number {self.ORDER_EXECUTOR.PORTFOLIO.magic}")
  
     def _handle_data_event(self, event: DataEvent):
         # handle event data
@@ -90,12 +91,13 @@ class TradingDirector():
     def _process_execution_or_pending_events(self,event : ExecutionEvent | PlacedPendingOrderEvent)->None:
         #cofigo para mensajes de telegram
         # pass
-        if isinstance(event,ExecutionEvent):
-            self.NOTIFICATIONS.send_notification(title=f"Market Order",
-                                                 message=f"{Utils.dateprint()}- New Execution event recived {event.signal} for symbol {event.symbol} with volume {event.volume:.4f} with price {event.fill_price}")
-        elif isinstance(event,PlacedPendingOrderEvent):
-            self.NOTIFICATIONS.send_notification(title="Pending order",
-                                                 message=f"{Utils.dateprint()} - New pending event recived {event.signal} for symbol {event.symbol} with volume {event.volume:.4f} with price {event.target_price}")
+        if self.NOTIFICATIONS is not None:
+            if isinstance(event,ExecutionEvent):
+                self.NOTIFICATIONS.send_notification(title=f"Market Order",
+                                                     message=f"{Utils.dateprint()}- New Execution event recived {event.signal} for symbol {event.symbol} with volume {event.volume:.4f} with price {event.fill_price}")
+            elif isinstance(event,PlacedPendingOrderEvent):
+                self.NOTIFICATIONS.send_notification(title="Pending order",
+                                                     message=f"{Utils.dateprint()} - New pending event recived {event.signal} for symbol {event.symbol} with volume {event.volume:.4f} with price {event.target_price}")
             
     def _handle_none_event(self,event):
         self.continue_traiding = False
@@ -121,4 +123,4 @@ class TradingDirector():
 
             time.sleep(0.01)
             
-        print("FIN")
+        print("FIN") 

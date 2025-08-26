@@ -18,6 +18,7 @@ class MT5PlatformProps(BaseTradingPlatformProps):
     portable : bool
     symbols : list[str]
     timeframes : list[str]
+    order_comment : str = "FWK Market Order"
 
 class NT8PlatformProps(BaseTradingPlatformProps):
     host : str
@@ -29,3 +30,4 @@ class NT8PlatformProps(BaseTradingPlatformProps):
     symbols : list[str]
     timeframes : list[str]
     symbol_ids : list[int]
+    order_comment : str = "FWK Market Order"

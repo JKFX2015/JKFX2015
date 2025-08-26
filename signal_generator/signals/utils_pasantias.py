@@ -49,7 +49,7 @@ def get_min_periods(rules_to_test,_metadata):
             if 'expression_polars' in _metadata[col]['receta_generacion']:
 
                 min_periods.append(1)
-            elif 'function' in _metadata[col]['receta_generacion']:
+            elif 'python_calculation' in _metadata[col]['receta_generacion']:
 
                 if 'window' in _metadata[col]['receta_generacion']['kwargs']:   
                     period=_metadata[col]['receta_generacion']['kwargs']['window']
@@ -214,7 +214,7 @@ def get_setup_code(df,rules_to_test,_metadata):
                     )
                 setup_code.append(f'df["{col}"][i] {comparation} {value}')
             except Exception as e:
-                st.error(f"Error al importar el código: {e}")
+                print(f"Error al importar el código: {e}")
                 # st.error(f"Error al importar el código: ")
                 flag_error_setup_code=True
                 # print("")

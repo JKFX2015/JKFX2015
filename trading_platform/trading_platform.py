@@ -24,7 +24,7 @@ class TradingPlatform(ITradingPlatform):
         self.event_queue = event_queue
         self.platform_type = self._get_platform_type(platform_props)
         
-    def _get_platform_type(self,platform_props:BaseTradingPlatformProps)->str:
+    def _get_platform_type(self,platform_props:BaseTradingPlatformProps):
         
         if isinstance(platform_props,MT5PlatformProps):
             return TradingPlatformMt5(

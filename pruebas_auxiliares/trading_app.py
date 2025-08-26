@@ -4,7 +4,7 @@ import os
 import yaml
 from data_provider.data_provider import DataProvider
 # from data_provider.ports.data_provider_props import MT5DataProviderProps
-from data_provider.ports.data_provider_props import MT5DataProviderProps
+from data_provider.ports.data_provider_props import MT5DataProviderProps, RabbitMQDataProviderProps, FileReaderDataProviderProps
 from notifications.notifications import NotificationService
 from notifications.properties.properties import TelegramNotificationProperties
 from order_executor.order_executor import OrderExecutor
@@ -57,8 +57,6 @@ if __name__=="__main__":
     symbols_data = [symbol["name"] for symbol in config_data["symbols"]]
     timeframes_data = [symbol["timeframe"] for symbol in config_data["symbols"]]
     
-    
-    
     if len(symbols_data) != len(symbols):
         print("Error: El número de símbolos de datos no coincide con el número de símbolos de trading")
         raise ValueError("El número de símbolos de datos no coincide con el número de símbolos de trading")
@@ -85,6 +83,23 @@ if __name__=="__main__":
             timeout=config_data["timeout"],
             portable=config_data["portable"],
         )
+    elif config_data["type"] == "rabbitmq":
+        data_provider_props = RabbitMQDataProviderProps(
+            symbols=symbols_data,
+            timeframes=timeframes_data,
+            host=config_data.get("host", "localhost"),
+            port=config_data.get("port", 5672),
+            username=config_data.get("username", "guest"),
+            password=config_data.get("password", "guest"),
+            exchange=config_data.get("exchange", "nt8_prices"),
+            queue_name=config_data.get("queue_name", "nt8_price_queue")
+        )
+    elif config_data["type"] == "file_reader":
+        data_provider_props = FileReaderDataProviderProps(
+            symbols=symbols_data,
+            timeframes=timeframes_data,
+            file_path=config_data.get("file_path", "C:\\temp\\nt8_data.txt")
+        )
     else:
         raise ValueError("El tipo de plataforma de datos no es válido") 
         
@@ -100,7 +115,8 @@ if __name__=="__main__":
                 timeout=config_trading["timeout"],
                 portable=config_trading["portable"],
                 symbols=symbols,
-                timeframes=timeframes)
+                timeframes=timeframes,
+                order_comment=config_trading.get("order_comment", "FWK Market Order"))
         
     elif config_trading["type"] == "nt8":
         symbol_ids = [symbol["id"] for symbol in config_trading["symbols"]]
@@ -113,7 +129,8 @@ if __name__=="__main__":
             timeout=config_trading["timeout"],
             symbols=symbols,
             timeframes=timeframes,
-            symbol_ids = symbol_ids
+            symbol_ids = symbol_ids,
+            order_comment=config_trading.get("order_comment", "FWK Market Order")
             )
     else:
         raise ValueError("El tipo de plataforma de trading no es válido") 
@@ -126,10 +143,6 @@ if __name__=="__main__":
 
     PORTFOLIO = Portfolio(platform=PLATFORM_TRADING,magic_number=magic_number)
 
-    
-        
-
-    
     
     ORDER_EXECUTOR = OrderExecutor(event_queue=events_queue,
                                    portfolio=PORTFOLIO,
@@ -167,7 +180,7 @@ if __name__=="__main__":
                                portfolio=PORTFOLIO,
                                risk_props=MaxLeverageFactorRiskProps(max_leverage_factor=5),
                                trading_platform=PLATFORM_TRADING)
-    
+   
     NOTIFICATIONS  = NotificationService(
        TelegramNotificationProperties(
            token="7119168722:AAGKcv8lUNh_AYbMxEU2fD2t9QyzTdy0hH8",
@@ -180,6 +193,7 @@ if __name__=="__main__":
                                        position_sizer=POSITION_SIZER,
                                        risk_manager=RISK_MANAGER,
                                        order_executer=ORDER_EXECUTOR,
-                                       notification_service=NOTIFICATIONS)
+                                       notification_service=None)  # Cambiar NOTIFICATIONS por None
     
     TRADING_DIRECTOR.execute()
+   

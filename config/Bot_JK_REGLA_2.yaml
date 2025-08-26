@@ -1,0 +1,63 @@
+platform_data:
+    name: mt5_dukas
+    type: mt5
+    path: C:/Program Files/MetaTrader 5 EXNESS_HIJA_PEQUENA/terminal64.exe
+    login: 83023666
+    password: Mordonez.23
+    server: Exness-MT5Trial12
+    timeout: 10000
+    portable: false
+    symbols:
+      - name: BTCUSD
+        timeframe: 1min
+
+platform:
+    name: mt5_dukas
+    type: mt5
+    path: C:/Program Files/MetaTrader 5 EXNESS_HIJA_PEQUENA/terminal64.exe
+    login: 83023666
+    password: Mordonez.23
+    server: Exness-MT5Trial12
+    timeout: 10000
+    portable: false
+
+    symbols:
+      - name: BTCUSD
+        timeframe: 1min
+       
+magic_number: 2222
+
+timeframe: 1min
+DMRI_config:
+  output_metadata_path: "DMRI_files/EURUSD_LMAX2_metadata.json"
+  period_ahead: 2
+  direction: "up"
+  rules:
+    
+    - name: rule2
+      description: "Rule 2"
+      condition: "(cci_21 >= 105.00)" 
+
+        
+  week_days:
+    - day : 0           # Monday
+      start_time : '00:00'
+      end_time : '22:00'
+    - day : 1           # Tuesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 2           # Wednesday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 3           # Thursday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 4           # Friday  
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 5           # Saturday
+      start_time: '00:00'
+      end_time : '22:00'
+    - day : 6           # Sunday  
+      start_time: '00:00'
+      end_time : '22:00'

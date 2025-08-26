@@ -1,0 +1,77 @@
+# Configuración para NinjaTrader 8 OIF Enhanced
+# ARCHIVO ÚNICO DE CONFIGURACIÓN - Solo editar este archivo
+# Ubicación: config_ninja.yaml (en el directorio raíz del proyecto)
+
+# Rutas de carpetas de NinjaTrader 8
+paths:
+  incoming: "C:/Users/flako/OneDrive/Documentos/NinjaTrader 8/incoming"
+  outgoing: "C:/Users/flako/OneDrive/Documentos/NinjaTrader 8/outgoing"
+
+# Configuración de cuenta
+account:
+  default: "Sim101"  # Cuenta por defecto
+
+# Configuración de órdenes
+orders:
+  default_tif: "GTC"  # Time in Force por defecto (DAY, GTC)
+  default_quantity: 1  # Cantidad por defecto
+  default_stop_loss_points: 100000  # Puntos por defecto para stop loss
+  default_take_profit_points: 200000 # Puntos por defecto para take profit
+  
+  # Configuración específica para MNQ SELL
+  mnq_sell:
+    direction: "SELL"  # Dirección de la orden (SELL o BUY)
+    stop_loss_points: 50      # Puntos por encima del precio de entrada (para SELL)
+    take_profit_points: -100  # Puntos por debajo del precio de entrada (para SELL) - NEGATIVO
+  
+  # Configuración específica para MNQ BUY
+  mnq_buy:
+    direction: "BUY"  # Dirección de la orden (SELL o BUY)
+    stop_loss_points: 50      # Puntos por debajo del precio de entrada (para BUY)
+    take_profit_points: 100   # Puntos por encima del precio de entrada (para BUY)
+  
+  # Configuración de delay automático para OCO
+  auto_oco_delay_ms: 20  # Delay en milisegundos antes de enviar órdenes OCO (1-2ms recomendado)
+  auto_oco_enabled: true  # Habilitar envío automático de OCO
+  
+  # Configuración de direcciones de trading
+  trading_directions:
+    buy_enabled: false  # Activar/desactivar órdenes de compra
+    sell_enabled: true # Activar/desactivar órdenes de venta
+
+# Instrumentos disponibles (Solo 3 activos principales)
+instruments:
+  MNQ:
+    active: true  # Activar/desactivar este instrumento
+    name: "Micro E-mini NASDAQ-100"
+    tick_size: 0.25
+    point_value: 5.0
+    margin_requirement: 1000
+    description: "Micro E-mini NASDAQ-100 Futures"
+  
+  ES:
+    active: false  # Activar/desactivar este instrumento
+    name: "E-mini S&P 500"
+    tick_size: 0.25
+    point_value: 12.50
+    margin_requirement: 5000
+    description: "E-mini S&P 500 Futures"
+  
+  YM:
+    active: false  # Activar/desactivar este instrumento
+    name: "E-mini Dow Jones"
+    tick_size: 1.0
+    point_value: 5.0
+    margin_requirement: 3000
+    description: "E-mini Dow Jones Futures"
+
+# Configuración de logging
+logging:
+  enabled: true
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  file: "ninja_oif_enhanced.log"
+
+# Configuración de desarrollo
+development:
+  test_mode: true  # Usar cuentas de simulación por defecto
+  debug_mode: false

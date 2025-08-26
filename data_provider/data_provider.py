@@ -3,8 +3,10 @@ import polars as pl
 
 
 from data_provider.ports.data_provider_interface import IDataProvider
-from data_provider.ports.data_provider_props import BaseDataProviderProps, MT5DataProviderProps
+from data_provider.ports.data_provider_props import BaseDataProviderProps, MT5DataProviderProps, RabbitMQDataProviderProps, FileReaderDataProviderProps
 from data_provider.providers.data_provider_mt5 import DataProviderMT5
+from data_provider.providers.data_provider_rabbitmq import DataProviderRabbitMQ
+from data_provider.providers.data_provider_file_reader import FileReaderDataProvider
 from trading_platform.ports.trading_platform_interface import ITradingPlatform
 
 
@@ -23,6 +25,10 @@ class DataProvider(IDataProvider):
     def _get_data_provider(self)->IDataProvider:
         if isinstance(self.props,MT5DataProviderProps):
             return DataProviderMT5(self.events_queue,self.props)
+        elif isinstance(self.props,RabbitMQDataProviderProps):
+            return DataProviderRabbitMQ(self.events_queue,self.props)
+        elif isinstance(self.props,FileReaderDataProviderProps):
+            return FileReaderDataProvider(self.props,self.events_queue)
         else : 
             raise Exception("ERROR :Data Provider, Data Provider unkown!!!!")
        

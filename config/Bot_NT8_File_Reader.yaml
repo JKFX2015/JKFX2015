@@ -1,0 +1,29 @@
+platform_data:
+  type: "file_reader"
+  file_path: "C:\\temp\\nt8_data.txt"
+  symbols:
+    - name: "MNQ SEP25"
+      timeframe: "1min"
+
+platform:
+  type: "mt5"  # Usar MT5 para trading mientras obtenemos datos de NT8
+  server: "ICMarketsSC-Demo"
+  path: "C:\\Program Files\\MetaTrader 5\\terminal64.exe"
+  login: 51763074
+  password: "your_password_here"
+  timeout: 60000
+  portable: false
+  order_comment: "NT8 Data Trading"
+  symbols:
+    - name: "NAS100"  # Símbolo equivalente en MT5
+      timeframe: "1min"
+
+magic_number: 123456
+
+DMRI_config:
+  week_days: [1, 2, 3, 4, 5]  # Monday to Friday
+  rules:
+    - condition: "simple_buy_signal"
+  output_metadata_path: "DMRI_files/"
+  period_ahead: 3
+  direction: "up"

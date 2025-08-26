@@ -1,0 +1,66 @@
+platform_data:
+    name: mt5_ICMarketsSC
+    type: mt5
+    path: C:/Program Files/MetaTrader 5 IC Markets Global/terminal64.exe
+    login: 51763074
+    password: Lvn65ZP!7&&vrN
+    server: ICMarketsSC-Demo
+    timeout: 10000
+    portable: false
+    symbols:
+      - name: BTCUSD
+        timeframe: 1min
+
+platform:
+    name: mt5_ICMarketsSC
+    type: mt5
+    path: C:/Program Files/MetaTrader 5 IC Markets Global/terminal64.exe
+    login: 51763074
+    password: Lvn65ZP!7&&vrN
+    server: ICMarketsSC-Demo
+    timeout: 10000
+    portable: false
+    # Comentario personalizado para las órdenes
+    # Puedes usar cualquier texto que te ayude a identificar las órdenes de esta estrategia
+    order_comment: "JK Strategy - REGLA %W R1"
+
+    symbols:
+      - name: ETHUSD
+        timeframe: 1min
+       
+magic_number: 99999
+
+timeframe: 1min
+DMRI_config:
+  output_metadata_path: "DMRI_files/EURUSD_LMAX2_metadata_ratio_close_percent.json"
+  period_ahead: 2
+  direction: "up"
+  rules:
+    - name: rule1
+      description: "Rule 1"
+      condition: "(ratio_close_percent_william_p5_shift_1_div_shift34 >= 0.754683)"
+
+
+    
+  week_days:
+    - day : 0           # Monday
+      start_time : '00:00'
+      end_time : '23:59'
+    - day : 1           # Tuesday
+      start_time: '00:00'
+      end_time : '23:59'
+    - day : 2           # Wednesday
+      start_time: '00:00'
+      end_time : '23:59'
+    - day : 3           # Thursday
+      start_time: '00:00'
+      end_time : '16:18'
+    - day : 4           # Friday  
+      start_time: '00:00'
+      end_time : '23:59'
+    - day : 5           # Saturday
+      start_time: '00:00'
+      end_time : '23:59'
+    - day : 6           # Sunday  
+      start_time: '00:00'
+      end_time : '23:59'

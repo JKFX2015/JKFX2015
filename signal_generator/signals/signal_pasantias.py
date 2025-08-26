@@ -50,7 +50,7 @@ class SignalPasantias(ISignalGenerator):
         
         # df y i son variables que se utilizan en el setup_code al momento de evaluar la regla
         i=-1
-        if self.setup_code!='' and eval(self.setup_code):
+        if self.setup_code !='' and eval(self.setup_code):
             
             return True
         else:
@@ -86,7 +86,8 @@ class SignalPasantias(ISignalGenerator):
         points = self.TRADING_PLATFORM.get_symbol_info(symbol=symbol_trading).point
         signal  =""
 
-        if not self._is_time_in_range(self.week_days, datetime.datetime.now()) :
+        # if not self._is_time_in_range(self.week_days, datetime.datetime.now()) :
+        if not self._is_time_in_range(self.week_days, bars.iloc[-1].name.to_pydatetime()) :
             #si estamos fuera de rango y tenemos posiciones abiertas, las cerramos
             #y si estamos fuera de rango y no tenemos posiciones abiertas, no hacemos nada
 
@@ -139,7 +140,7 @@ class SignalPasantias(ISignalGenerator):
             self.on_position = 0
             price = 0
             sl_price = 0
-            tp_price = 0
+            tp_price = 0 
         elif (open_positions['LONG'] >0 or open_positions['SHORT'] >0) and self.on_position!=0:
             self.period_from_shutter +=1
         # else: 
